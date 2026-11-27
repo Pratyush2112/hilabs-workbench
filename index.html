@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HiLabs Case Management Workbench · Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F6F7F9; --surface:#FFFFFF; --surface-2:#F4F5F7; --border:#E3E5E9; --line:#EEF0F2;
+  --text:#17191C; --text-2:#5B6068; --text-3:#80858D;
+  --accent:#2B74CC; --accent-soft:#EAF2FC; --accent-ink:#FFFFFF; --link:#1D5FA8;
+  --red-bg:#FCEBEB; --red:#A32D2D; --amber-bg:#FAEEDA; --amber:#7A4708; --green-bg:#EAF3DE; --green:#2E5A0C;
+  --blue-bg:#E6F1FB; --blue:#0C447C; --purple-bg:#EEEDFE; --purple:#3C3489; --coral-bg:#FAECE7; --coral:#8E3618;
+  --teal-bg:#E1F5EE; --teal:#0F6E56; --pink-bg:#FBEAF0; --pink:#72243E; --gray-bg:#EEF0F2; --gray:#4A4F57;
+  --nav:#0B1C2C; --nav-hi:rgba(255,255,255,.12); --nav-text:#A9BBCC; --nav-muted:#7F95AA;
+  --overlay:rgba(12,20,30,.45);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0F1419; --surface:#161C23; --surface-2:#1C232C; --border:#2A333E; --line:#222A33;
+    --text:#E8EBEF; --text-2:#AEB5BF; --text-3:#858D98;
+    --accent:#5A9BE6; --accent-soft:#1A2B40; --accent-ink:#0B1420; --link:#7DB3F0;
+    --red-bg:#3A1B1D; --red:#F2A5A5; --amber-bg:#3A2A12; --amber:#F2C77E; --green-bg:#1E2E15; --green:#A9D98A;
+    --blue-bg:#14273D; --blue:#9CC6F2; --purple-bg:#24224A; --purple:#C2BEF5; --coral-bg:#3A2019; --coral:#F2B29C;
+    --teal-bg:#123029; --teal:#8ED9C0; --pink-bg:#3A1D29; --pink:#F2AFC6; --gray-bg:#232A33; --gray:#C3C8CF;
+    --nav:#081420; --overlay:rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0F1419; --surface:#161C23; --surface-2:#1C232C; --border:#2A333E; --line:#222A33;
+  --text:#E8EBEF; --text-2:#AEB5BF; --text-3:#858D98;
+  --accent:#5A9BE6; --accent-soft:#1A2B40; --accent-ink:#0B1420; --link:#7DB3F0;
+  --red-bg:#3A1B1D; --red:#F2A5A5; --amber-bg:#3A2A12; --amber:#F2C77E; --green-bg:#1E2E15; --green:#A9D98A;
+  --blue-bg:#14273D; --blue:#9CC6F2; --purple-bg:#24224A; --purple:#C2BEF5; --coral-bg:#3A2019; --coral:#F2B29C;
+  --teal-bg:#123029; --teal:#8ED9C0; --pink-bg:#3A1D29; --pink:#F2AFC6; --gray-bg:#232A33; --gray:#C3C8CF;
+  --nav:#081420; --overlay:rgba(0,0,0,.6);
+}
+:root{ box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html{ scroll-padding-top:env(safe-area-inset-top,0px); }
+*,*::before,*::after{ box-sizing:inherit; }
+body{ margin:0; background:var(--bg); color:var(--text); font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif; font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+a{ color:var(--link); }
+:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+
+.app{ display:grid; grid-template-columns:236px minmax(0,1fr); min-height:100vh; }
+.side{ background:var(--nav); color:#fff; padding:26px 18px 20px; display:flex; flex-direction:column; gap:26px; position:sticky; top:0; height:100vh; height:100dvh; }
+.brand-name{ font-size:22px; font-weight:700; margin:0; letter-spacing:-0.01em; }
+.brand-name span{ color:#5EA2EE; }
+.brand-sub{ font-size:14px; color:var(--nav-text); margin:4px 0 0; line-height:1.35; }
+.nav{ display:flex; flex-direction:column; gap:3px; }
+.nav a{ display:flex; align-items:center; gap:11px; padding:9px 11px; border-radius:8px; color:var(--nav-text); text-decoration:none; font-size:15.5px; }
+.nav a:hover{ background:rgba(255,255,255,.06); color:#fff; }
+.nav a.active{ background:var(--nav-hi); color:#fff; font-weight:500; }
+.nav svg{ width:20px; height:20px; flex-shrink:0; }
+.nav .count{ margin-left:auto; font-size:12px; font-weight:600; background:rgba(255,255,255,.14); color:#fff; padding:1px 8px; border-radius:999px; }
+.side-foot{ margin-top:auto; display:flex; flex-direction:column; gap:14px; padding-top:16px; border-top:1px solid rgba(255,255,255,.12); }
+.sim{ font-size:12.5px; color:var(--nav-muted); line-height:1.45; margin:0; }
+.user{ display:flex; align-items:center; gap:10px; }
+.user .av{ background:#2F4A66; color:#fff; }
+.user p{ margin:0; font-size:14px; color:#fff; font-weight:500; }
+.user small{ display:block; font-size:12.5px; color:var(--nav-muted); font-weight:400; }
+.reset{ font:inherit; font-size:12.5px; color:var(--nav-text); background:none; border:1px solid rgba(255,255,255,.18); border-radius:7px; padding:6px 10px; cursor:pointer; text-align:left; }
+.reset:hover{ color:#fff; border-color:rgba(255,255,255,.35); }
+
+main{ padding:28px 32px 56px; min-width:0; }
+.top{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:18px; flex-wrap:wrap; }
+h1{ font-size:26px; font-weight:650; letter-spacing:-0.015em; margin:0; line-height:1.25; }
+.h1-sub{ font-weight:400; color:var(--text-3); font-size:18px; }
+.sub{ color:var(--text-2); margin:5px 0 0; font-size:15px; }
+.top-right{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.search{ position:relative; }
+.search svg{ position:absolute; left:11px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:var(--text-3); }
+.search input[type=text]{ width:250px; padding-left:34px; }
+.chip-date{ display:inline-flex; align-items:center; gap:8px; background:var(--blue-bg); color:var(--blue); border-radius:9px; padding:7px 12px; font-size:13.5px; font-weight:600; white-space:nowrap; }
+.chip-date svg{ width:16px; height:16px; }
+
+.stats{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+.stat{ background:var(--surface-2); border-radius:10px; padding:13px 16px; }
+.stat p{ margin:0; }
+.stat .sl{ font-size:13.5px; color:var(--text-2); }
+.stat .sv{ font-size:26px; font-weight:650; margin-top:2px; }
+.stat .sv small{ font-size:13.5px; font-weight:400; color:var(--text-3); margin-left:4px; }
+.stat.red{ background:var(--red-bg); } .stat.red .sl,.stat.red .sv,.stat.red small{ color:var(--red); }
+.stat.amber{ background:var(--amber-bg); } .stat.amber .sl,.stat.amber .sv,.stat.amber small{ color:var(--amber); }
+
+.pills{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+.pill{ font:inherit; font-size:13.5px; padding:6px 14px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text-2); cursor:pointer; }
+.pill:hover{ border-color:var(--text-3); }
+.pill.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; min-width:0; }
+.card h3{ font-size:16.5px; font-weight:600; margin:0 0 12px; display:flex; align-items:center; gap:8px; }
+.card h3 .dot{ width:8px; height:8px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+.card.flush{ padding:6px 8px; }
+.grid3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:start; }
+.grid2{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:start; }
+.stack{ display:flex; flex-direction:column; gap:14px; min-width:0; }
+.mt{ margin-top:14px; }
+
+.badge{ display:inline-flex; align-items:center; gap:4px; font-size:12.5px; font-weight:600; padding:3px 9px; border-radius:6px; white-space:nowrap; line-height:1.4; }
+.badge.lg{ font-size:13.5px; padding:6px 12px; border-radius:7px; }
+.b-red{ background:var(--red-bg); color:var(--red); } .b-amber{ background:var(--amber-bg); color:var(--amber); }
+.b-green{ background:var(--green-bg); color:var(--green); } .b-blue{ background:var(--blue-bg); color:var(--blue); }
+.b-purple{ background:var(--purple-bg); color:var(--purple); } .b-coral{ background:var(--coral-bg); color:var(--coral); }
+.b-teal{ background:var(--teal-bg); color:var(--teal); } .b-pink{ background:var(--pink-bg); color:var(--pink); }
+.b-gray{ background:var(--gray-bg); color:var(--gray); }
+
+.av{ width:34px; height:34px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; flex-shrink:0; }
+.av.lg{ width:50px; height:50px; font-size:16px; }
+.av-blue{ background:var(--blue-bg); color:var(--blue); } .av-teal{ background:var(--teal-bg); color:var(--teal); }
+.av-coral{ background:var(--coral-bg); color:var(--coral); } .av-pink{ background:var(--pink-bg); color:var(--pink); }
+.av-purple{ background:var(--purple-bg); color:var(--purple); }
+
+.btn{ font:inherit; font-size:14px; font-weight:500; padding:8px 14px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; white-space:nowrap; }
+.btn:hover{ background:var(--surface-2); }
+.btn-primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+.btn-primary:hover{ background:var(--accent); filter:brightness(1.07); }
+.btn-sm{ font-size:13px; padding:5px 11px; }
+.btn:disabled{ opacity:.45; cursor:not-allowed; filter:none; }
+.btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+.btn-row .btn{ flex:1; }
+.linkbtn{ font:inherit; font-size:13px; font-weight:500; color:var(--link); background:none; border:0; padding:0; cursor:pointer; }
+.linkbtn:hover{ text-decoration:underline; }
+
+/* queue */
+.qgrid{ display:grid; grid-template-columns:minmax(150px,1.25fr) minmax(150px,1.1fr) minmax(190px,1.7fr) 104px minmax(190px,1.7fr) 26px; gap:14px; }
+.qhead{ padding:10px 12px; border-bottom:1px solid var(--border); font-size:13px; font-weight:600; color:var(--text-2); }
+.qrow{ padding:14px 12px; border-bottom:1px solid var(--line); align-items:start; border-radius:8px; cursor:pointer; }
+.qrow:hover{ background:var(--surface-2); }
+.qrow.exc{ background:var(--amber-bg); border:1px solid color-mix(in srgb, var(--amber) 35%, transparent); margin:4px 0; }
+.pt{ display:flex; gap:10px; align-items:flex-start; min-width:0; }
+.pname{ font-weight:600; color:var(--link); text-decoration:none; font-size:15px; }
+.pname:hover{ text-decoration:underline; }
+.pid{ font-size:12.5px; color:var(--text-3); margin-top:1px; }
+.concern{ font-weight:600; font-size:14.5px; margin:0 0 6px; }
+.sig{ margin:0; padding-left:16px; font-size:13.5px; color:var(--text-2); }
+.sig li{ margin-bottom:2px; }
+.due{ font-size:12.5px; color:var(--text-2); margin-top:6px; }
+.next{ font-size:13.5px; color:var(--text-2); margin:0; }
+.chev{ color:var(--text-3); text-decoration:none; font-size:22px; line-height:1; padding-top:2px; }
+.why{ margin:0 12px 10px; padding:12px 16px; background:var(--surface-2); border-radius:8px; font-size:13.5px; }
+.why table{ border-collapse:collapse; width:100%; max-width:560px; margin:8px 0; }
+.why td{ padding:3px 0; border-bottom:1px solid var(--line); }
+.why td:last-child{ text-align:right; font-weight:600; width:48px; }
+.foot-note{ font-size:13px; color:var(--text-3); font-style:italic; margin:12px 4px 0; }
+details.rules{ margin-top:16px; }
+details.rules summary{ cursor:pointer; font-weight:600; font-size:15px; }
+details.rules[open] summary{ margin-bottom:10px; }
+
+/* member */
+.back{ display:inline-flex; align-items:center; gap:4px; font-size:14px; font-weight:500; text-decoration:none; margin-bottom:10px; }
+.mhead{ display:flex; justify-content:space-between; gap:16px; align-items:flex-start; flex-wrap:wrap; margin-bottom:16px; }
+.who{ display:flex; gap:14px; align-items:center; }
+.hbadges{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.tabs{ display:flex; gap:8px; flex-wrap:wrap; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:16px; }
+.tab{ padding:7px 15px; border-radius:999px; border:1px solid var(--border); color:var(--text-2); text-decoration:none; font-size:14px; background:var(--surface); }
+.tab:hover{ border-color:var(--text-3); }
+.tab.active{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600; }
+.banner{ border-radius:10px; padding:14px 18px; margin-bottom:16px; }
+.banner p{ margin:0; }
+.banner .bl{ font-size:13px; font-weight:700; }
+.banner .bh{ font-size:16.5px; font-weight:600; margin-top:3px; }
+.banner .bd{ font-size:14.5px; margin-top:3px; }
+.banner.red{ background:var(--red-bg); color:var(--red); }
+.banner.amber{ background:var(--amber-bg); color:var(--amber); }
+.banner.green{ background:var(--green-bg); color:var(--green); }
+.banner.gray{ background:var(--surface-2); color:var(--text-2); }
+.kv{ display:flex; justify-content:space-between; gap:14px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14.5px; }
+.kv:last-child{ border-bottom:0; }
+.kv .k{ color:var(--text-2); flex-shrink:0; }
+.kv .v{ font-weight:600; text-align:right; }
+.box{ border-radius:8px; padding:11px 14px; margin-bottom:10px; font-size:14px; }
+.box p{ margin:0; }
+.box .bt{ font-weight:600; margin-bottom:3px; }
+.box.coral{ background:var(--coral-bg); color:var(--coral); }
+.box.amber{ background:var(--amber-bg); color:var(--amber); }
+.box.green{ background:var(--green-bg); color:var(--green); }
+.box.blue{ background:var(--blue-bg); color:var(--blue); }
+.box.purple{ background:var(--purple-bg); color:var(--purple); }
+.box.red{ background:var(--red-bg); color:var(--red); }
+.box .btn{ margin-top:8px; }
+.fine{ font-size:12.5px; color:var(--text-3); font-style:italic; margin:10px 0 0; }
+.trust{ display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
+.trust:last-child{ border-bottom:0; }
+.trust p{ margin:0; }
+.trust .tn{ font-weight:600; font-size:14.5px; }
+.trust .ts{ font-size:13px; color:var(--text-3); margin-top:1px; }
+.trust .badge{ align-self:flex-start; }
+.idc .badge{ background:var(--surface); }
+.tl{ list-style:none; margin:0; padding:0; }
+.tl li{ display:flex; gap:12px; }
+.tl .rail{ display:flex; flex-direction:column; align-items:center; }
+.tl .pin{ width:9px; height:9px; border-radius:50%; background:var(--accent); margin-top:6px; flex-shrink:0; }
+.tl .pin.dim{ background:var(--text-3); opacity:.5; }
+.tl .bar{ width:1.5px; flex:1; background:var(--border); }
+.tl li:last-child .bar{ display:none; }
+.tl .tc{ padding-bottom:14px; min-width:0; }
+.tl .td{ font-size:12.5px; font-weight:600; color:var(--text-3); }
+.tl .tt{ font-size:14.5px; }
+.tl .tx{ font-size:13px; color:var(--text-3); }
+.src{ font-size:11.5px; font-weight:600; padding:1px 7px; border-radius:5px; margin-left:6px; vertical-align:1px; }
+.nba{ background:var(--accent-soft); border-color:transparent; }
+.nba h3{ color:var(--blue); }
+.acts{ list-style:none; margin:0; padding:0; counter-reset:a; }
+.acts li{ display:flex; gap:10px; align-items:flex-start; padding:6px 0; font-size:14.5px; color:var(--blue); }
+.acts li.done span{ text-decoration:line-through; opacity:.6; }
+.acts input{ margin-top:4px; width:16px; height:16px; flex-shrink:0; accent-color:var(--accent); }
+.acts span{ flex:1; }
+.flag{ color:var(--amber); font-size:13px; font-style:italic; }
+.muted{ color:var(--text-3); }
+
+/* forms */
+input[type=text], input[type=date], select, textarea{ font:inherit; font-size:14.5px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); width:100%; }
+textarea{ resize:vertical; line-height:1.5; }
+.field{ margin-bottom:14px; }
+.field > label, .field > .fl{ display:block; font-size:13.5px; font-weight:600; margin-bottom:6px; }
+.check{ display:flex; gap:10px; align-items:flex-start; font-size:14.5px; margin-bottom:8px; cursor:pointer; }
+.check input{ margin-top:4px; width:16px; height:16px; flex-shrink:0; accent-color:var(--accent); }
+.prompts{ list-style:none; margin:0 0 14px; padding:0; }
+.prompts li{ display:flex; gap:9px; font-size:14.5px; margin-bottom:7px; }
+.prompts li::before{ content:""; width:8px; height:8px; border-radius:50%; border:2px solid var(--accent); margin-top:6px; flex-shrink:0; }
+.status-pill{ display:flex; align-items:center; gap:8px; border-radius:8px; padding:10px 14px; font-weight:600; font-size:14.5px; margin-bottom:16px; }
+.status-pill.green{ background:var(--green-bg); color:var(--green); }
+.status-pill.blue{ background:var(--blue-bg); color:var(--blue); }
+.status-pill svg{ width:18px; height:18px; }
+.brief{ font-size:14px; line-height:1.6; color:var(--text); white-space:pre-wrap; margin:0 0 14px; }
+.form-err{ color:var(--red); font-size:13.5px; margin:8px 0 0; min-height:1px; }
+.steps{ list-style:none; margin:0; padding:0; }
+.steps li{ display:flex; gap:12px; margin-bottom:14px; font-size:14.5px; }
+.steps .n{ width:26px; height:26px; border-radius:50%; background:var(--accent); color:var(--accent-ink); font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.steps .n.stop{ background:var(--red); color:#fff; }
+.steps .n.ok{ background:var(--green); color:var(--surface); }
+.steps .sx{ flex:1; padding-top:2px; }
+.idcards{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+.idc{ border-radius:10px; padding:14px 16px; }
+.idc p{ margin:0; }
+.idc .il{ font-size:12.5px; font-weight:700; }
+.idc .iv{ font-size:22px; font-weight:700; margin:4px 0 8px; color:var(--text); }
+.opts{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.opt{ border:1px solid var(--border); border-radius:10px; padding:14px 16px; cursor:pointer; display:flex; gap:10px; align-items:flex-start; background:var(--surface); }
+.opt.on{ border-color:var(--accent); background:var(--accent-soft); }
+.opt input{ margin-top:4px; accent-color:var(--accent); }
+.opt b{ display:block; font-size:14.5px; }
+.opt small{ font-size:12px; font-weight:700; }
+
+/* tables */
+.scroll{ overflow-x:auto; }
+table.data{ width:100%; border-collapse:collapse; font-size:13.5px; }
+table.data th{ text-align:left; color:var(--text-2); font-weight:600; font-size:12.5px; padding:8px 10px; border-bottom:1px solid var(--border); white-space:nowrap; }
+table.data td{ padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+table.data tr.excluded td{ opacity:.5; }
+.ds{ margin-bottom:14px; }
+.ds h3 small{ font-weight:400; color:var(--text-3); font-size:13px; }
+
+.kpis{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+.kpi{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+.kpi p{ margin:0; }
+.kpi .kl{ font-size:13.5px; color:var(--text-2); }
+.kpi .kv2{ font-size:28px; font-weight:650; margin:4px 0 2px; }
+.kpi .kt{ font-size:13px; color:var(--text-3); }
+.pcards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+.empty{ text-align:center; padding:28px 16px; color:var(--text-2); }
+.empty p{ margin:4px 0; }
+
+/* modal + toast */
+.overlay{ position:fixed; inset:0; background:var(--overlay); display:flex; align-items:center; justify-content:center; padding:20px; z-index:50; }
+.modal{ background:var(--surface); color:var(--text); border-radius:14px; width:100%; max-width:540px; max-height:90vh; overflow:auto; box-shadow:0 24px 60px rgba(0,0,0,.25); }
+.modal-h{ display:flex; justify-content:space-between; align-items:center; padding:18px 22px 0; }
+.modal-h h3{ margin:0; font-size:18px; }
+.modal-b{ padding:16px 22px 0; }
+.modal-b .lead{ color:var(--text-2); font-size:14.5px; margin:0 0 14px; }
+.modal-f{ display:flex; justify-content:flex-end; gap:10px; padding:14px 22px 20px; }
+.icon-btn{ font:inherit; font-size:22px; line-height:1; background:none; border:0; color:var(--text-3); cursor:pointer; padding:4px 6px; }
+#toast{ position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%) translateY(20px); background:var(--text); color:var(--surface); padding:10px 18px; border-radius:10px; font-size:14px; font-weight:500; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:60; max-width:90vw; }
+#toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+@media (max-width:1180px){ .grid3{ grid-template-columns:repeat(2,minmax(0,1fr)); } .kpis{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:980px){
+  .qgrid{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .qhead{ display:none; }
+  .qrow .chev{ display:none; }
+}
+@media (max-width:860px){
+  .app{ grid-template-columns:1fr; }
+  .side{ position:static; height:auto; padding:16px; gap:12px; }
+  .nav{ flex-direction:row; overflow-x:auto; }
+  .nav a{ white-space:nowrap; }
+  .side-foot{ display:none; }
+  main{ padding:20px 16px 48px; }
+  .stats{ grid-template-columns:1fr 1fr; }
+  .grid3,.grid2,.opts,.idcards,.kpis{ grid-template-columns:1fr; }
+  .qgrid{ grid-template-columns:1fr; }
+  .search input{ width:100%; }
+  .search{ flex:1; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Main navigation">
+    <div>
+      <p class="brand-name"><span>Hi</span>Labs</p>
+      <p class="brand-sub">Case Management Workbench</p>
+    </div>
+    <nav class="nav">
+      <a href="#queue" data-nav="queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Work queue</a>
+      <a href="#patients" data-nav="patients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15 20c0-2 1-3.5 3-4"/></svg>Patients</a>
+      <a href="#tasks" data-nav="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Tasks<span class="count" id="n-tasks" hidden></span></a>
+      <a href="#alerts" data-nav="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 10a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 004 0"/></svg>Alerts<span class="count" id="n-alerts" hidden></span></a>
+      <a href="#reports" data-nav="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</a>
+    </nav>
+    <div class="side-foot">
+      <p class="sim">Synthetic data only. Simulated time: Monday, Nov 9, 2026, <span id="clock">8:00 AM</span>.</p>
+      <button class="reset" data-act="reset">Reset demo data</button>
+      <div class="user"><span class="av">M</span><p>Maria R.<small>RN case manager</small></p></div>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   DATE HELPERS — everything is anchored to Mon, Nov 9, 2026, 8:00 AM
+   ===================================================================== */
+const TODAY = new Date(2026, 10, 9);
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function toD(x){ if(!x) return null; if(x instanceof Date) return new Date(x.getFullYear(), x.getMonth(), x.getDate()); const [y,m,d] = x.split('-').map(Number); return new Date(y, m-1, d); }
+function iso(x){ const d = toD(x); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmt(x){ const d = toD(x); return d ? MON[d.getMonth()]+' '+d.getDate() : '—'; }
+function fmtY(x){ const d = toD(x); return d ? fmt(d)+', '+d.getFullYear() : '—'; }
+function days(a, b){ return Math.round((toD(b) - toD(a)) / 864e5); }
+function addBD(x, n){ const d = toD(x); while(n > 0){ d.setDate(d.getDate()+1); const w = d.getDay(); if(w !== 0 && w !== 6) n--; } return d; }
+function addDays(x, n){ const d = toD(x); d.setDate(d.getDate()+n); return d; }
+function dueLabel(d){ const n = days(TODAY, d); if(n < 0) return 'Overdue'; if(n === 0) return 'Today'; if(n === 1) return 'Tomorrow'; if(n <= 5) return 'This week'; return fmt(d); }
+function lastOf(arr, key){ key = key || 'date'; return arr.filter(x => x[key]).slice().sort((a,b) => toD(b[key]) - toD(a[key]))[0] || null; }
+function h(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function uid(){ return Math.random().toString(36).slice(2, 9); }
+
+/* =====================================================================
+   SYNTHETIC DATASET (mirrors the Excel annex; all data is fictional)
+   ===================================================================== */
+const SEED_PATIENTS = [
+{
+  id:'P001', mid:'M-20001', name:'Robert Hale', initials:'RH', age:72, sex:'Male', plan:'Medicare Advantage HMO', pcp:'Dr. S. Alvarez', language:'English', interpreter:false,
+  program:'transitions', tag:'Transitions of care', color:'blue', concern:'Heart-failure discharge',
+  headline:'Discharged Nov 5 after heart-failure exacerbation · ADT alert received Nov 7',
+  phone:{ number:'(555) 014-2210', owner:'Member', type:'Mobile', status:'on-file' },
+  caregiver:{ relation:'Spouse', primaryContact:false, authorized:false },
+  followup:{ label:'Cardiology follow-up, recommended within 7 days of discharge', status:'unknown' },
+  adt:[
+    { id:'a1', type:'Admission', date:'2026-11-02', received:'2026-11-02', facility:'Riverside General Hospital', dx:'Shortness of breath', mid:'M-20001' },
+    { id:'a2', type:'Discharge', date:'2026-11-05', received:'2026-11-07', facility:'Riverside General Hospital', dx:'Heart-failure exacerbation', mid:'M-20001', flag:'Alert received 2 days after discharge' }
+  ],
+  docs:[
+    { id:'d1', type:'Discharge summary', date:'2026-11-05', received:null, source:'Hospital EHR via HIE', status:'missing', summary:'Expected at discharge; not received.', short:'Discharge summary missing' },
+    { id:'d2', type:'PCP visit note', date:'2026-10-02', received:'2026-10-03', source:'PCP EHR', status:'received', summary:'Routine follow-up, stable at that time.' }
+  ],
+  meds:[
+    { id:'m1', drug:'Lisinopril', sources:[ { label:'Hospital discharge list', dose:'10 mg daily', date:'2026-11-05' }, { label:'PCP pre-admission record', dose:'20 mg daily', date:'2026-10-02' } ] },
+    { id:'m2', drug:'Furosemide', newAtDischarge:true, sources:[ { label:'Hospital discharge list', dose:'40 mg daily', date:'2026-11-05' } ] },
+    { id:'m3', drug:'Atorvastatin', sources:[ { label:'PCP record', dose:'20 mg daily', date:'2026-10-02' } ] }
+  ],
+  fills:[ { id:'f1', drug:'Atorvastatin', date:'2026-10-20', days:90, pharmacy:'Main Street Pharmacy', received:'2026-10-21', mid:'M-20001' } ],
+  claims:[
+    { id:'c1', type:'Professional', service:'2026-09-30', received:'2026-10-14', desc:'Cardiology follow-up visit', mid:'M-20001' },
+    { id:'c2', type:'Institutional (inpatient)', service:'2026-11-02', received:null, desc:'Admission, shortness of breath', mid:'M-20001', flag:'Not yet received; normal 30–45 day claims lag' }
+  ],
+  contacts:[ { id:'k1', date:'2026-11-06', time:'10:20 AM', channel:'Phone', outcome:'No answer', party:'Member', success:false } ],
+  sdoh:{ housing:'Stable; lives with spouse', transport:'Occasionally a problem', food:'No reported issue', support:'Spouse available', date:'2026-09-12', needs:['Transport'] }
+},
+{
+  id:'P002', mid:'M-20002', name:'Linda Okafor', initials:'LO', age:61, sex:'Female', plan:'Medicare Advantage PPO', pcp:'Dr. T. Kim', language:'English', interpreter:false,
+  program:'chronic', tag:'Medication access', color:'teal', concern:'Rising-risk diabetes',
+  headline:'Rising-risk diabetes with a possible Metformin refill gap',
+  phone:{ number:'(555) 017-3384', owner:'Member', type:'Mobile', status:'on-file' },
+  trend:{ text:'A1c trend worsening (PCP note, Sep 28)', addressed:false },
+  adt:[ { id:'a1', type:'ED visit', date:'2026-07-14', received:'2026-07-15', facility:'Lakeside Medical Center', dx:'Hyperglycemia, resolved', mid:'M-20002' } ],
+  docs:[ { id:'d1', type:'PCP visit note', date:'2026-09-28', received:'2026-09-29', source:'PCP EHR', status:'received', summary:'A1c trending up since last visit; adherence discussed.' } ],
+  meds:[ { id:'m1', drug:'Metformin', sources:[ { label:'PCP record', dose:'500 mg twice daily', date:'2026-09-28' } ] } ],
+  fills:[ { id:'f1', drug:'Metformin', date:'2026-08-26', days:30, pharmacy:'ValueRx Pharmacy', received:'2026-08-27', mid:'M-20002' } ],
+  claims:[ { id:'c1', type:'Professional', service:'2026-08-15', received:'2026-09-20', desc:'Diabetes follow-up visit (PCP)', mid:'M-20002', flag:'36-day claims lag; no later diabetes claim visible' } ],
+  contacts:[
+    { id:'k1', date:'2026-10-16', time:'2:05 PM', channel:'Phone', outcome:'Voicemail left', party:'Member', success:false },
+    { id:'k2', date:'2026-10-30', time:'11:40 AM', channel:'Phone', outcome:'Voicemail left', party:'Member', success:false }
+  ],
+  sdoh:{ housing:'Stable; lives alone', transport:'No reported issue', food:'Food insecurity reported', support:'None on file', date:'2026-02-18', needs:['Food access'] }
+},
+{
+  id:'P003', mid:'M-20003', name:'James Carter', initials:'JC', age:54, sex:'Male', plan:'Medicare Advantage HMO', pcp:'Dr. R. Singh', language:'English', interpreter:false,
+  program:'ed', tag:'Identity & outreach', color:'coral', concern:'Frequent ED visits',
+  headline:'Two ED alerts under M-20003; a third event sits under unverified ID M-20003-B',
+  phone:{ number:'(555) 019-7741', owner:'Unknown', type:'Mobile', status:'unverified' },
+  identity:{ primary:'M-20003', alt:'M-20003-B', status:'unresolved' },
+  adt:[
+    { id:'a1', type:'ED visit', date:'2026-11-08', received:'2026-11-08', facility:'Downtown Community Hospital', dx:null, mid:'M-20003', flag:'Diagnosis not recorded in alert' },
+    { id:'a2', type:'ED visit', date:'2026-10-22', received:'2026-10-23', facility:'Downtown Community Hospital', dx:'Chest pain, non-cardiac', mid:'M-20003' },
+    { id:'a3', type:'ED visit', date:'2026-09-29', received:'2026-09-30', facility:'Metro East ED', dx:'Fall, minor injury', mid:'M-20003-B', flag:'Logged under alternate ID' }
+  ],
+  docs:[ { id:'d1', type:'ED note (partial)', date:'2026-11-08', received:'2026-11-08', source:'Hospital EHR', status:'missing', summary:'Chief complaint and assessment not included in the received extract.', short:'Latest ED note incomplete' } ],
+  meds:[ { id:'m1', drug:'Atorvastatin', duplicate:true, sources:[ { label:'PCP record (M-20003)', dose:'20 mg daily', date:'2026-10-22' }, { label:'PCP record (M-20003-B)', dose:'20 mg daily', date:'2026-10-22' } ] } ],
+  fills:[
+    { id:'f1', drug:'Atorvastatin', date:'2026-10-24', days:30, pharmacy:'Downtown Pharmacy', received:'2026-10-25', mid:'M-20003' },
+    { id:'f2', drug:'Atorvastatin', date:'2026-10-24', days:30, pharmacy:'Downtown Pharmacy', received:'2026-10-25', mid:'M-20003-B', flag:'Possible duplicate of the M-20003 fill' }
+  ],
+  claims:[
+    { id:'c1', type:'Institutional (ED)', service:'2026-10-22', received:'2026-11-05', desc:'ED visit, chest pain workup', mid:'M-20003' },
+    { id:'c2', type:'Institutional (ED)', service:'2026-10-22', received:'2026-11-05', desc:'ED visit, chest pain workup', mid:'M-20003-B', flag:'Near-identical claim under alternate ID' }
+  ],
+  contacts:[
+    { id:'k1', date:'2026-10-09', time:'9:15 AM', channel:'Phone', outcome:'Wrong number; unrelated person answered', party:'Unknown', success:false, wrong:true },
+    { id:'k2', date:'2026-10-14', time:'1:30 PM', channel:'Phone', outcome:'No answer', party:'Unknown', success:false },
+    { id:'k3', date:'2026-10-19', time:'4:10 PM', channel:'Phone', outcome:'No answer', party:'Unknown', success:false },
+    { id:'k4', date:'2026-10-25', time:'10:00 AM', channel:'Phone', outcome:'Voicemail left', party:'Unknown', success:false },
+    { id:'k5', date:'2026-11-07', time:'11:25 AM', channel:'Phone', outcome:'Voicemail; mailbox full', party:'Unknown', success:false }
+  ],
+  sdoh:{ housing:'Unknown', transport:'Unknown', food:'Unknown', support:'Unknown', date:null, needs:[] }
+},
+{
+  id:'P004', mid:'M-20004', name:'Maria Delgado', initials:'MD', age:39, sex:'Female', plan:'Medicaid managed care', pcp:'Dr. L. Chen', language:'Spanish', interpreter:true,
+  program:'bh', tag:'Sensitive data & SDOH', color:'pink', concern:'Behavioral health, housing instability',
+  headline:'Behavioral-health ED visit Oct 11 · housing needs require reconfirmation',
+  phone:{ number:'(555) 012-6630', owner:'Member', type:'Mobile', status:'verified' },
+  preference:{ window:'Weekday afternoons, 12–5 PM', start:12, end:17, language:'Spanish', inRules:false, source:'Member request on the Oct 13 call' },
+  bh:{ date:'2026-10-11' },
+  adt:[ { id:'a1', type:'ED visit', date:'2026-10-11', received:'2026-10-12', facility:'Downtown Community Hospital', dx:'Behavioral-health crisis', mid:'M-20004' } ],
+  docs:[ { id:'d1', type:'Behavioral-health note', date:'2026-10-11', received:'2026-10-12', source:'Behavioral-health EHR', status:'restricted', summary:'Crisis stabilization note. Housing instability mentioned. Outpatient follow-up recommended.' } ],
+  meds:[ { id:'m1', drug:'Sertraline', note:'Start date not recorded', sources:[ { label:'Behavioral-health record', dose:'50 mg daily', date:'2026-10-11' } ] } ],
+  fills:[ { id:'f1', drug:'Sertraline', date:'2026-10-12', days:30, pharmacy:'Community Health Pharmacy', received:'2026-10-13', mid:'M-20004' } ],
+  claims:[ { id:'c1', type:'Professional', service:'2026-09-05', received:'2026-10-02', desc:'Behavioral-health outpatient visit', mid:'M-20004' } ],
+  contacts:[ { id:'k1', date:'2026-10-13', time:'3:15 PM', channel:'Phone', outcome:'Reached member; asked for weekday-afternoon calls in Spanish', party:'Member', success:true } ],
+  sdoh:{ housing:'Unstable; recent short-term shelter stay', transport:'Frequent problem', food:'Food insecurity reported', support:'Limited; estranged from family', date:'2026-04-02', needs:['Housing','Transport','Food access'] }
+},
+{
+  id:'P005', mid:'M-20005', name:'Eleanor Wu', initials:'EW', age:81, sex:'Female', plan:'Medicare Advantage PPO (dual-eligible)', pcp:'Dr. P. Nguyen', language:'Mandarin', interpreter:true,
+  program:'coord', tag:'Care coordination', color:'purple', concern:'Dual-eligible senior, caregiver strain',
+  headline:'Discharged Nov 7 after a fall · home-health referral pending',
+  phone:{ number:'(555) 015-9902', owner:'Daughter (caregiver)', type:'Mobile', status:'verified' },
+  caregiver:{ relation:'Daughter', primaryContact:true, authorized:false },
+  eventConflict:{ a:'Syncope (triage note, Nov 4)', b:'Fall with hip contusion (discharge summary, Nov 7)', resolved:null },
+  referral:{ type:'Home health', submitted:'2026-11-07', status:'unknown' },
+  adt:[
+    { id:'a1', type:'Admission', date:'2026-11-04', received:'2026-11-04', facility:'St. Anne’s Medical Center', dx:'Fall, hip contusion', mid:'M-20005' },
+    { id:'a2', type:'Discharge', date:'2026-11-07', received:'2026-11-07', facility:'St. Anne’s Medical Center', dx:'Fall, hip contusion; home health referred', mid:'M-20005' }
+  ],
+  docs:[
+    { id:'d1', type:'Discharge summary', date:'2026-11-07', received:'2026-11-07', source:'Hospital EHR via HIE', status:'received', summary:'Fall with hip contusion. Home-health referral submitted. Daughter present at discharge.' },
+    { id:'d2', type:'Triage note', date:'2026-11-04', received:'2026-11-04', source:'Hospital EHR', status:'conflicting', summary:'Event documented as syncope.' }
+  ],
+  meds:[
+    { id:'m1', drug:'Apixaban', highRisk:true, sources:[ { label:'Caregiver-reported (Nov 8 call)', dose:'5 mg twice daily', date:'2026-11-08' }, { label:'Pharmacy dispensed', dose:'2.5 mg twice daily', date:'2026-10-30' } ] },
+    { id:'m2', drug:'Metoprolol', sources:[ { label:'Pharmacy dispensed', dose:'25 mg twice daily', date:'2026-10-29' } ] }
+  ],
+  fills:[
+    { id:'f1', drug:'Apixaban', date:'2026-10-30', days:30, pharmacy:'Senior Care Pharmacy', received:'2026-10-31', mid:'M-20005', flag:'Dispensed 2.5 mg; caregiver reports 5 mg' },
+    { id:'f2', drug:'Metoprolol', date:'2026-10-29', days:30, pharmacy:'Senior Care Pharmacy', received:'2026-10-30', mid:'M-20005' }
+  ],
+  claims:[ { id:'c1', type:'Institutional (inpatient)', service:'2026-11-04', received:null, desc:'Admission for fall', mid:'M-20005', flag:'Not yet received; normal claims lag' } ],
+  contacts:[ { id:'k1', date:'2026-11-08', time:'5:40 PM', channel:'Phone', outcome:'Reached daughter (caregiver); authorization not on file', party:'Caregiver', success:false } ],
+  sdoh:{ housing:'Stable; lives with daughter’s family', transport:'No reported issue', food:'No reported issue', support:'Daughter is primary caregiver; reports feeling stretched', date:'2026-10-15', needs:['Caregiver support'] }
+}
+];
+const PROGRAMS = [ ['all','All'], ['transitions','Transitions of care'], ['chronic','Chronic care'], ['ed','ED / identity'], ['bh','Behavioral health'], ['coord','Care coordination'] ];
+const NEEDS = ['Housing','Transport','Food access','Caregiver support'];
+
+/* =====================================================================
+   STATE (persisted per viewer in this browser)
+   ===================================================================== */
+const KEY = 'hilabs-cmw-prototype-v1';
+let S;
+const ui = { search:'', filter:'all', why:{}, idChoice:'separate' };
+function fresh(){ return { patients: JSON.parse(JSON.stringify(SEED_PATIENTS)), tasks:[], notes:[], audit:[], out:{}, done:{}, edits:{}, custom:{}, reviewed:{}, revealed:{}, clock:0 }; }
+function load(){ try{ const raw = localStorage.getItem(KEY); if(raw){ S = JSON.parse(raw); return; } }catch(e){} S = fresh(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function nowLabel(){ const t = 8*60 + S.clock; let hh = Math.floor(t/60), mm = t % 60; const ap = hh >= 12 ? 'PM' : 'AM'; hh = hh % 12 || 12; return hh+':'+String(mm).padStart(2,'0')+' '+ap; }
+function tick(n){ S.clock += (n || 3); const c = document.getElementById('clock'); if(c) c.textContent = nowLabel(); }
+function audit(pid, text){ S.audit.unshift({ id:uid(), at:fmt(TODAY)+', '+nowLabel(), pid, text }); tick(2); }
+function getP(pid){ return S.patients.find(p => p.id === pid); }
+function addTask(pid, text, due, from){ S.tasks.push({ id:uid(), pid, text, due:iso(due), from, done:false }); }
+
+/* =====================================================================
+   DOMAIN LOGIC — explainable, rule-based priority (no hidden score)
+   ===================================================================== */
+function shortDose(d){ return d.replace(/ (daily|twice daily)$/, ''); }
+function isConflict(m){ return m.sources.length > 1 && !m.duplicate && new Set(m.sources.map(s => s.dose)).size > 1; }
+function confirmedIds(p){ const ids = [p.mid]; if(p.identity && p.identity.status === 'linked') ids.push(p.identity.alt); return ids; }
+function excludedId(p, mid){ return p.identity && p.identity.status === 'separate' && mid === p.identity.alt; }
+function lastDischarge(p){ return lastOf(p.adt.filter(a => a.type === 'Discharge')); }
+function contactWindow(p){
+  const dis = lastDischarge(p); if(!dis) return null;
+  const ago = days(dis.date, TODAY); if(ago > 14) return null;
+  const done = p.contacts.some(c => c.success && days(dis.date, c.date) >= 0);
+  if(done) return null;
+  return addBD(dis.date, 2);
+}
+
+function signals(p){
+  const s = [];
+  const dis = lastDischarge(p);
+  if(dis && days(dis.date, TODAY) <= 7) s.push({ k:'discharge', pts:3, t:`Recent discharge (${fmt(dis.date)}, ${days(dis.date, TODAY)} days ago)` });
+  const win = contactWindow(p);
+  if(win){ const n = days(TODAY, win);
+    if(n < 0) s.push({ k:'window', pts:3, t:'Post-discharge contact window missed' });
+    else if(n === 0) s.push({ k:'window', pts:3, t:'Post-discharge contact window closes today' });
+    else if(n === 1) s.push({ k:'window', pts:2, t:'Post-discharge contact window closes tomorrow' });
+    else s.push({ k:'window', pts:1, t:`Post-discharge contact due ${fmt(win)}` });
+  }
+  p.meds.forEach(m => {
+    if(isConflict(m) && !m.resolved) s.push({ k:'med-'+m.id, pts: m.highRisk ? 3 : 2, t:`${m.drug} dose conflict (${m.sources.map(x => shortDose(x.dose)).join(' vs ')})${m.highRisk ? ', high-risk drug' : ''}` });
+    if(m.newAtDischarge && dis && !m.fillCheck){
+      const f = p.fills.find(f => f.drug === m.drug && days(dis.date, f.date) >= 0);
+      if(!f) s.push({ k:'fill-'+m.id, pts:1, t:`No ${m.drug} fill visible since discharge` });
+    }
+    const lf = lastOf(p.fills.filter(f => f.drug === m.drug && !excludedId(p, f.mid)));
+    if(lf && !m.fillCheck){ const gap = days(addDays(lf.date, lf.days), TODAY);
+      if(gap > 30) s.push({ k:'gap-'+m.id, pts:2, t:`No later ${m.drug} fill after ${fmt(lf.date)} (~${gap} days without visible supply)` });
+    }
+  });
+  p.docs.forEach(d => { if(d.status === 'missing') s.push({ k:'doc-'+d.id, pts:1, t: d.short + (d.requested ? ' (requested '+fmt(d.requested)+')' : '') }); });
+  if(p.identity && (p.identity.status === 'unresolved' || p.identity.status === 'escalated')) s.push({ k:'identity', pts:3, t:`Alternate ID ${p.identity.alt} unverified${p.identity.status === 'escalated' ? ' (escalated)' : ''}` });
+  const ids = confirmedIds(p);
+  const ed = p.adt.filter(a => a.type === 'ED visit' && ids.includes(a.mid) && days(a.date, TODAY) <= 45);
+  if(ed.length >= 3) s.push({ k:'ed', pts:3, t:`${ed.length} ED visits in 45 days` });
+  else if(ed.length === 2) s.push({ k:'ed', pts:2, t:`2 ED visits in 45 days under ${p.mid}` });
+  if(p.phone.status === 'unverified' || p.phone.status === 'suppressed'){ const n = p.contacts.filter(c => !c.success).length; s.push({ k:'phone', pts:1, t:`Phone owner unverified · ${n} unsuccessful attempts` }); }
+  if(p.trend && !p.trend.addressed) s.push({ k:'trend', pts:1, t:p.trend.text });
+  if(p.sdoh.date && days(p.sdoh.date, TODAY) > 180 && p.sdoh.needs.length) s.push({ k:'sdoh', pts:1, t:`${p.sdoh.needs[0]} assessment stale (${fmt(p.sdoh.date)})` });
+  if(p.bh && days(p.bh.date, TODAY) <= 60) s.push({ k:'bh', pts:2, t:`Behavioral-health ED visit ${fmt(p.bh.date)}; note access-restricted` });
+  if(p.sdoh.needs.includes('Housing')) s.push({ k:'housing', pts:1, t:'Housing instability reported' });
+  if(p.eventConflict && !p.eventConflict.resolved) s.push({ k:'event', pts:1, t:'Syncope vs fall (event unresolved)' });
+  if(p.caregiver && p.caregiver.primaryContact && !p.caregiver.authorized) s.push({ k:'cg', pts:1, t:'Caregiver authorization unconfirmed' });
+  if(p.referral && p.referral.status === 'unknown') s.push({ k:'ref', pts:1, t:'Home-health referral submitted (status unknown)' });
+  return s.map((x,i) => Object.assign(x, { i })).sort((a,b) => b.pts - a.pts || a.i - b.i);
+}
+
+function priority(p){
+  const sig = signals(p);
+  const score = sig.reduce((a,b) => a + b.pts, 0);
+  const tier = score >= 7 ? 'High' : score >= 4 ? 'Medium' : 'Low';
+  let due = null; const set = d => { if(!due || toD(d) < due) due = toD(d); };
+  const win = contactWindow(p); if(win) set(win);
+  const lastEd = lastOf(p.adt.filter(a => a.type === 'ED visit' && !excludedId(p, a.mid)));
+  if(lastEd && days(lastEd.date, TODAY) <= 2) set(addBD(lastEd.date, 1));
+  if(sig.some(x => x.k.startsWith('gap-') || x.k.startsWith('med-'))) set(addBD(TODAY, 1));
+  if(sig.some(x => x.k === 'sdoh' || x.k === 'bh' || x.k === 'identity')) set(addBD(TODAY, 4));
+  if(!due) set(addBD(TODAY, 5));
+  return { sig, score, tier, due, exc: !!(p.identity && ['unresolved','escalated'].includes(p.identity.status)) || p.phone.status === 'unverified' };
+}
+const TIER_C = { High:'red', Medium:'amber', Low:'gray' };
+const TIER_RANK = { High:0, Medium:1, Low:2 };
+function ranked(){ return S.patients.map(p => ({ p, pr:priority(p) })).sort((a,b) => TIER_RANK[a.pr.tier] - TIER_RANK[b.pr.tier] || a.pr.due - b.pr.due || b.pr.score - a.pr.score); }
+
+function derivedActions(p){
+  const a = []; const add = (id, t) => a.push({ id, t });
+  const sig = signals(p);
+  if(p.identity && ['unresolved','escalated'].includes(p.identity.status)) add('id', `Resolve identity before linking ${p.identity.alt} records.`);
+  if(p.phone.status === 'unverified' || p.phone.status === 'suppressed') add('phone', 'Stop using the unverified number; obtain an approved contact route.');
+  p.docs.forEach(d => {
+    if(d.status === 'missing' && d.type === 'Discharge summary') add('doc-'+d.id, d.requested ? `Follow up on the discharge summary request (sent ${fmt(d.requested)}).` : 'Request the missing discharge summary from the hospital.');
+    else if(d.status === 'missing') add('doc-'+d.id, d.requested ? `Follow up on the ED note request (sent ${fmt(d.requested)}).` : 'Request the complete ED note and diagnosis from the hospital.');
+  });
+  p.meds.forEach(m => { if(isConflict(m) && !m.resolved) add('med-'+m.id, m.highRisk ? `Verify ${m.drug} directions with the prescriber or pharmacy.` : `Verify the active ${m.drug} order with hospital / PCP.`); });
+  sig.filter(x => x.k.startsWith('fill-')).forEach(x => { const m = p.meds.find(m => 'fill-'+m.id === x.k); add(x.k, `Check whether ${m.drug} was obtained.`); });
+  sig.filter(x => x.k.startsWith('gap-')).forEach(x => { const m = p.meds.find(m => 'gap-'+m.id === x.k); add(x.k, `Confirm actual ${m.drug} use and pharmacy access.`); });
+  if(p.followup && p.followup.status === 'unknown') add('fu', 'Verify follow-up appointment status with member / PCP.');
+  if(p.eventConflict && !p.eventConflict.resolved) add('event', 'Clarify syncope vs fall with the discharge team.');
+  if(p.caregiver && p.caregiver.primaryContact && !p.caregiver.authorized) add('cg', 'Confirm caregiver authorization before discussing health details.');
+  if(p.referral && p.referral.status === 'unknown') add('ref', 'Check home-health referral status.');
+  if(p.preference) add('pref', `Contact in ${p.preference.language} during ${p.preference.window.toLowerCase()}.`);
+  if(sig.some(x => x.k === 'sdoh')) add('sdoh', `Reconfirm ${p.sdoh.needs.join(', ').toLowerCase()} needs.`);
+  if(p.trend && !p.trend.addressed) add('trend', 'Coordinate PCP follow-up on the worsening A1c trend.');
+  if(p.bh) add('bh', 'Use role-based access to the behavioral-health note; offer support resources.');
+  return a;
+}
+function allActions(p){
+  const ed = S.edits[p.id] || {};
+  return derivedActions(p).map(a => ({ id:a.id, t: ed[a.id] || a.t, custom:false })).concat((S.custom[p.id] || []).map(a => ({ id:a.id, t:a.t, custom:true })));
+}
+function isDone(pid, id){ return !!(S.done[pid] && S.done[pid][id]); }
+
+const ST = {
+  received:['Event received','green'], partial:['Partial','amber'], missing:['Missing','red'], requested:['Requested','amber'], conflicting:['Conflicting','coral'],
+  restricted:['Restricted','purple'], verified:['Verified','green'], unconfirmed:['Unconfirmed','amber'], current:['Current','green'], history:['History only','gray'],
+  pending:['Pending','gray'], 'on-file':['On file','blue'], unverified:['Unverified','red'], suppressed:['Suppressed','red'], duplicate:['Possible duplicate','amber'],
+  stale:['Stale','amber'], unresolved:['Unresolved','amber'], escalated:['Escalated','amber'], linked:['Linked by RN','green'], separate:['Verified separate','green']
+};
+function stBadge(st){ const x = ST[st] || [st,'gray']; return `<span class="badge b-${x[1]}">${x[0]}</span>`; }
+
+function trust(p){
+  const t = [];
+  const la = lastOf(p.adt.filter(a => !excludedId(p, a.mid)));
+  if(la){ const lag = days(la.date, la.received); t.push({ src:'Hospital ADT', sub:`${fmt(la.date)} event · received ${fmt(la.received)}${lag > 0 ? ` (${lag}-day lag)` : ''}`, st: la.dx ? 'received' : 'partial' }); }
+  p.docs.forEach(d => {
+    if(d.status === 'missing') t.push({ src:d.type, sub: d.requested ? `Requested ${fmt(d.requested)}; not received` : `Not received as of ${fmt(TODAY)}`, st: d.requested ? 'requested' : 'missing' });
+    else if(d.status === 'conflicting' && p.eventConflict && !p.eventConflict.resolved) t.push({ src:d.type, sub:'Says syncope; discharge summary says fall', st:'conflicting' });
+    else if(d.status === 'restricted') t.push({ src:d.type, sub:'Role-restricted; every view is logged', st:'restricted' });
+  });
+  const conf = p.meds.filter(m => isConflict(m) && !m.resolved);
+  const res = p.meds.filter(m => m.resolved);
+  if(conf.length) t.push({ src:'Medication list', sub: conf.map(m => `${m.drug}: ${m.sources.map(x => x.label.replace(/ \(.*\)$/,'')).join(' vs ')}`).join('; '), st:'conflicting' });
+  else if(res.length) t.push({ src:'Medication list', sub:`Reconciled by RN: ${res.map(m => m.drug).join(', ')}`, st:'verified' });
+  if(p.meds.some(m => m.duplicate) && p.identity && p.identity.status !== 'separate') t.push({ src:'Medication list', sub:'Same drug recorded under two member IDs', st: p.identity.status === 'linked' ? 'linked' : 'duplicate' });
+  const sig = signals(p);
+  const ph = sig.filter(x => x.k.startsWith('fill-') || x.k.startsWith('gap-'));
+  if(ph.length) t.push({ src:'Pharmacy feed', sub: ph.map(x => x.t.replace(/ \(~.*\)$/,'')).join('; '), st:'unconfirmed' });
+  else if(p.fills.length){ const lf = lastOf(p.fills); t.push({ src:'Pharmacy feed', sub:`Latest fill ${fmt(lf.date)}`, st:'current' }); }
+  const pend = p.claims.filter(c => !c.received);
+  if(pend.length) t.push({ src:'Medical claims', sub:'Recent stay not billed yet (normal lag)', st:'pending' });
+  else { const lc = lastOf(p.claims.filter(c => !excludedId(p, c.mid)), 'received'); if(lc) t.push({ src:'Medical claims', sub:`Latest received ${fmt(lc.received)} for service ${fmt(lc.service)}`, st:'history' }); }
+  t.push({ src:'Contact route', sub:`${p.phone.type}, ${p.phone.owner.toLowerCase()}${p.phone.source ? ' · '+p.phone.source.toLowerCase() : ''}`, st:p.phone.status });
+  if(p.identity) t.push({ src:'Member identity', sub:`${p.identity.primary} vs ${p.identity.alt}`, st:p.identity.status });
+  if(!p.sdoh.date) t.push({ src:'SDOH & HRA', sub:'No assessment on file', st:'missing' });
+  else { const age = days(p.sdoh.date, TODAY); t.push({ src:'SDOH & HRA', sub:`Assessed ${fmtY(p.sdoh.date)} (${age} days ago)`, st: age > 180 ? 'stale' : 'current' }); }
+  return t;
+}
+
+function outreachBlock(p){
+  const r = [];
+  if(p.identity && ['unresolved','escalated'].includes(p.identity.status)) r.push('identity');
+  if(p.phone.status === 'unverified' || p.phone.status === 'suppressed') r.push('phone');
+  return r;
+}
+function prompts(p){
+  const out = [];
+  p.meds.forEach(m => { if(isConflict(m) && !m.resolved) out.push(`Ask which ${m.drug} dose is being taken now, and read the label.`); });
+  signals(p).forEach(x => {
+    if(x.k.startsWith('fill-')){ const m = p.meds.find(m => 'fill-'+m.id === x.k); out.push(`Ask whether ${m.drug} was picked up.`); }
+    if(x.k.startsWith('gap-')){ const m = p.meds.find(m => 'gap-'+m.id === x.k); out.push(`Ask how ${m.drug} is being obtained and taken.`); }
+  });
+  if(p.followup && p.followup.status === 'unknown') out.push('Confirm whether a cardiology follow-up is booked.');
+  if(p.eventConflict && !p.eventConflict.resolved) out.push('Ask what happened just before the fall, such as dizziness or fainting.');
+  if(p.caregiver && p.caregiver.primaryContact && !p.caregiver.authorized) out.push('Ask the member to confirm her daughter may discuss her care.');
+  if(p.referral && p.referral.status === 'unknown') out.push('Ask whether the home-health agency has called.');
+  if(p.sdoh.needs.length) out.push(`Check current ${p.sdoh.needs.join(', ').toLowerCase()} needs.`);
+  if(p.bh) out.push('Check in on wellbeing and the next behavioral-health appointment.');
+  if(!out.length) out.push('Confirm current symptoms and concerns since the last contact.');
+  return out.slice(0, 4);
+}
+function buildBrief(p){
+  const L = [];
+  const dis = lastDischarge(p); const la = lastOf(p.adt.filter(a => !excludedId(p, a.mid)));
+  if(dis) L.push(`${p.name} was discharged ${fmt(dis.date)} (${dis.dx.toLowerCase()}); the ADT alert arrived ${fmt(dis.received)}.`);
+  else if(la) L.push(`Most recent event: ${la.type.toLowerCase()} on ${fmt(la.date)}${la.dx ? ' ('+la.dx.toLowerCase()+')' : ''}.`);
+  p.docs.filter(d => d.status === 'missing').forEach(d => L.push(`${d.type} is missing as of ${fmt(TODAY)}${d.requested ? ' (requested '+fmt(d.requested)+')' : ''}.`));
+  p.meds.forEach(m => {
+    if(isConflict(m) && !m.resolved) L.push(`${m.drug} records conflict: ${m.sources.map(x => x.dose+' ('+x.label+')').join(' vs ')}. No active dose is inferred.`);
+    else if(m.resolved) L.push(`${m.drug} reconciled by RN: ${m.resolved.dose} (${m.resolved.via}).`);
+  });
+  signals(p).filter(x => x.k.startsWith('fill-')).forEach(x => L.push(x.t + '; processing lag vs access gap is unknown.'));
+  signals(p).filter(x => x.k.startsWith('gap-')).forEach(x => L.push(x.t + '; a gap does not prove non-adherence.'));
+  if(p.eventConflict && !p.eventConflict.resolved) L.push('Cause of the event is unresolved: triage says syncope, discharge summary says fall.');
+  const lc = lastOf(p.contacts); if(lc) L.push(`Last outreach ${fmt(lc.date)}: ${lc.outcome.toLowerCase()}.`);
+  L.push(`Language: ${p.language}${p.interpreter ? ' (interpreter recommended)' : ''}.`);
+  if(p.preference) L.push(`Member prefers ${p.preference.window.toLowerCase()}.`);
+  if(p.sdoh.date) L.push(`Social needs on file (${fmt(p.sdoh.date)}): ${p.sdoh.needs.length ? p.sdoh.needs.join(', ').toLowerCase() : 'none reported'}.`);
+  if(p.caregiver) L.push(`${p.caregiver.relation} ${p.caregiver.primaryContact ? 'is the main contact' : 'available'}; authorization ${p.caregiver.authorized ? 'on file' : 'not recorded'}.`);
+  return L.join(' ');
+}
+const OUTCOMES = { reached:'Reached member', 'reached-cg':'Reached caregiver', noanswer:'No answer', voicemail:'Voicemail left', wrong:'Wrong number', declined:'Member declined outreach' };
+function outState(pid){ if(!S.out[pid]) S.out[pid] = { briefSaved:false, brief:null, editing:false, outcome:'', concerns:'', fu:{}, draft:null, reviewed:false }; return S.out[pid]; }
+function suggestedTasks(p){ return allActions(p).filter(a => !isDone(p.id, a.id)).slice(0, 3); }
+function buildNote(p, o){
+  const reached = o.outcome === 'reached' || o.outcome === 'reached-cg';
+  const parts = [];
+  parts.push(`Phone outreach on ${fmtY(TODAY)} at ${nowLabel()}. Outcome: ${OUTCOMES[o.outcome].toLowerCase()}.`);
+  if(reached) parts.push(o.concerns.trim() ? `Member-reported concerns: ${o.concerns.trim()}` : 'Member-reported concerns: not captured.');
+  const open = allActions(p).filter(a => !isDone(p.id, a.id)).map(a => a.t.replace(/\.$/, ''));
+  if(open.length) parts.push(`Open items carried forward, not resolved by this note: ${open.join('; ')}.`);
+  const fu = suggestedTasks(p).filter((a,i) => o.fu[i]).map(a => a.t.replace(/\.$/, ''));
+  if(fu.length) parts.push(`Follow-up tasks created: ${fu.join('; ')}.`);
+  parts.push('Drafted by the documentation assistant from linked records and this call. Reviewed, edited and signed by the RN.');
+  return parts.join('\n\n');
+}
+function noteGaps(p, o){
+  const g = [];
+  const reached = o.outcome === 'reached' || o.outcome === 'reached-cg';
+  if(reached && !o.concerns.trim()) g.push('Member-reported concerns');
+  p.meds.forEach(m => { if(isConflict(m) && !m.resolved) g.push(`Active ${m.drug} dose`); });
+  signals(p).filter(x => x.k.startsWith('fill-')).forEach(x => g.push(x.t.replace('No ', '').replace(' fill visible since discharge', ' access')));
+  p.docs.filter(d => d.status === 'missing').forEach(d => g.push(d.type));
+  if(p.followup && p.followup.status === 'unknown') g.push('Follow-up status');
+  if(p.caregiver && p.caregiver.primaryContact && !p.caregiver.authorized) g.push('Caregiver authorization');
+  return g;
+}
+function coverage(){
+  let total = 0, ok = 0; const gaps = [];
+  S.patients.forEach(p => {
+    const rec = (label, good) => { total++; if(good) ok++; else gaps.push(p.name+': '+label); };
+    p.adt.filter(a => !excludedId(p, a.mid)).forEach(a => rec(`ADT ${a.type.toLowerCase()} ${fmt(a.date)}`, a.date && a.received));
+    p.docs.forEach(d => rec(d.type, d.date && d.received));
+    p.fills.filter(f => !excludedId(p, f.mid)).forEach(f => rec(`${f.drug} fill`, f.date && f.received));
+    p.claims.filter(c => !excludedId(p, c.mid)).forEach(c => rec(`claim for ${fmt(c.service)} service`, c.service && c.received));
+    p.contacts.forEach(c => rec('contact attempt', !!c.date));
+    rec('SDOH assessment', !!p.sdoh.date);
+  });
+  return { pct: Math.round(ok/total*1000)/10, ok, total, gaps };
+}
+function outreachRate(){
+  let valid = 0, succ = 0;
+  S.patients.forEach(p => p.contacts.forEach(c => { if(!c.wrong){ valid++; if(c.success) succ++; } }));
+  return { valid, succ, pct: valid ? Math.round(succ/valid*100) : 0 };
+}
+
+/* =====================================================================
+   VIEW HELPERS
+   ===================================================================== */
+const I = {
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h3l2 5-2 1a12 12 0 006 6l1-2 5 2v3a2 2 0 01-2 2A16 16 0 014 5a2 2 0 012-2z"/></svg>'
+};
+function dateChip(){ return `<span class="chip-date">${I.cal}Mon, Nov 9, 2026 · ${nowLabel()}</span>`; }
+function pageTop(title, sub, extra){ return `<div class="top"><div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div><div class="top-right">${extra || ''}${dateChip()}</div></div>`; }
+function kv(k, v){ return `<div class="kv"><span class="k">${k}</span><span class="v">${v}</span></div>`; }
+function empty(t, s){ return `<div class="empty"><p><b>${t}</b></p><p>${s}</p></div>`; }
+const SRC_C = { ADT:'blue', Clinical:'purple', Pharmacy:'teal', Claims:'gray', Outreach:'coral', SDOH:'pink', Note:'green', Action:'amber' };
+function srcTag(s){ return `<span class="src b-${SRC_C[s] || 'gray'}">${s}</span>`; }
+
+/* =====================================================================
+   WORK QUEUE
+   ===================================================================== */
+function queueView(){
+  const all = ranked();
+  const hi = all.filter(x => x.pr.tier === 'High').length, md = all.filter(x => x.pr.tier === 'Medium').length;
+  const cnt = k => k === 'all' ? all.length : all.filter(x => x.p.program === k).length;
+  return `
+  ${pageTop(`Work queue <span class="h1-sub">(${all.length} patients)</span>`, 'Priority reflects time-sensitive triggers, data quality and care gaps.', `<label class="search">${I.search}<input type="text" data-bind="search" placeholder="Search by name, ID or MRN" value="${h(ui.search)}" aria-label="Search patients"></label>`)}
+  <div class="stats">
+    <div class="stat"><p class="sl">Active caseload</p><p class="sv">48<small>5 synthetic shown</small></p></div>
+    <div class="stat"><p class="sl">New discharge alerts</p><p class="sv">6<small>since Friday</small></p></div>
+    <div class="stat red"><p class="sl">High priority</p><p class="sv">${hi}<small>of ${all.length} cases</small></p></div>
+    <div class="stat amber"><p class="sl">Medium priority</p><p class="sv">${md}<small>of ${all.length} cases</small></p></div>
+  </div>
+  <div class="pills" role="group" aria-label="Filter by program">
+    ${PROGRAMS.map(([k,l]) => `<button class="pill ${ui.filter === k ? 'on' : ''}" data-act="filter" data-f="${k}" aria-pressed="${ui.filter === k}">${l} (${cnt(k)})</button>`).join('')}
+  </div>
+  <div class="card flush">
+    <div class="qgrid qhead"><span>Patient</span><span>Primary concern</span><span>Key signals (why in queue)</span><span>Priority</span><span>Recommended next action</span><span></span></div>
+    <div id="qrows">${queueRows()}</div>
+  </div>
+  <p class="foot-note">Illustrative triage for five synthetic cases; operational priority, not a validated clinical risk score.</p>
+  <details class="card rules"><summary>How priority is calculated</summary>${rulesTable()}</details>`;
+}
+function queueRows(){
+  const q = ui.search.trim().toLowerCase();
+  const rows = ranked().filter(({p}) => (ui.filter === 'all' || p.program === ui.filter) && (!q || [p.name, p.id, p.mid, p.identity ? p.identity.alt : ''].join(' ').toLowerCase().includes(q)));
+  if(!rows.length) return empty('No patients match', 'Clear the search or choose another program filter.');
+  return rows.map(({p, pr}) => {
+    const lid = p.id.toLowerCase();
+    const acts = allActions(p).filter(a => !isDone(p.id, a.id));
+    const excHref = p.identity && ['unresolved','escalated'].includes(p.identity.status) ? `#${lid}-identity` : `#${lid}-outreach`;
+    const sig = pr.sig.slice(0, 3);
+    return `
+    <div class="qgrid qrow ${pr.exc ? 'exc' : ''}" data-act="go" data-href="#${lid}" tabindex="0" aria-label="${p.name}, ${pr.tier} priority">
+      <div class="pt"><span class="av av-${p.color}">${p.initials}</span><div><a class="pname" href="#${lid}">${p.name}</a><div class="pid">${p.id} · ${p.mid}</div></div></div>
+      <div><p class="concern">${p.concern}</p><span class="badge b-${p.color}">${p.tag}</span></div>
+      <ul class="sig">${sig.map(x => `<li>${h(x.t)}</li>`).join('')}${pr.sig.length > 3 ? `<li class="muted">+${pr.sig.length - 3} more</li>` : ''}${!pr.sig.length ? '<li class="muted">No open signals</li>' : ''}</ul>
+      <div><span class="badge b-${TIER_C[pr.tier]}">${pr.tier}</span><p class="due">Due ${dueLabel(pr.due).toLowerCase()}</p><button class="linkbtn" data-act="why" data-pid="${p.id}" aria-expanded="${!!ui.why[p.id]}">Why? Score ${pr.score}</button></div>
+      <div><p class="next">${acts.slice(0,2).map(a => h(a.t)).join(' ') || 'No open actions.'}</p>${pr.exc ? `<button class="btn btn-primary btn-sm mt" data-act="go" data-href="${excHref}">${p.identity && ['unresolved','escalated'].includes(p.identity.status) ? 'Review ID' : 'Fix contact route'}</button>` : ''}</div>
+      <a class="chev" href="#${lid}" aria-label="Open ${p.name}">›</a>
+    </div>
+    ${ui.why[p.id] ? `<div class="why"><b>Score ${pr.score} → ${pr.tier}</b> <span class="muted">(High 7+, Medium 4–6, Low 0–3). Due ${fmt(pr.due)}.</span><table>${pr.sig.map(x => `<tr><td>${h(x.t)}</td><td>+${x.pts}</td></tr>`).join('')}</table><span class="muted">Queue order: tier, then due date, then score. Resolving an item in the record removes its points.</span></div>` : ''}`;
+  }).join('');
+}
+function rulesTable(){
+  const R = [
+    ['Discharged in the last 7 days','+3'],['Post-discharge contact window (2 business days) closes today or was missed','+3'],['…closes tomorrow','+2'],
+    ['Unresolved dose conflict on a high-risk drug (e.g. anticoagulant)','+3'],['Unresolved dose conflict, other drug','+2'],['No refill visible for 30+ days after supply ran out','+2'],
+    ['New discharge drug with no fill since discharge','+1'],['Key clinical document missing','+1'],['Alternate member ID unverified','+3'],
+    ['3+ ED visits in 45 days (2 visits: +2)','+3'],['Phone owner unverified','+1'],['Behavioral-health ED visit in last 60 days','+2'],
+    ['Social assessment older than 180 days with a reported need','+1'],['Housing instability reported','+1'],['Worsening clinical trend','+1'],
+    ['Unresolved event description','+1'],['Caregiver is the main contact but not authorized','+1'],['Referral status unknown','+1']
+  ];
+  return `<p class="muted" style="margin-top:0">Every point comes from a visible record. Tiers: High 7+, Medium 4–6, Low 0–3. Thresholds would be tuned with RN feedback in the pilot’s shadow-mode phase.</p><div class="scroll"><table class="data"><thead><tr><th>Rule</th><th>Points</th></tr></thead><tbody>${R.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* =====================================================================
+   PATIENTS LIST
+   ===================================================================== */
+function patientsView(){
+  return `${pageTop('Patients', 'Five synthetic members, each stressing a different case-management scenario.')}
+  <div class="pcards">${ranked().map(({p, pr}) => { const lid = p.id.toLowerCase(); return `
+    <div class="card">
+      <div class="pt" style="margin-bottom:12px"><span class="av av-${p.color}">${p.initials}</span><div><a class="pname" href="#${lid}">${p.name}</a><div class="pid">${p.id} · ${p.mid} · ${p.age}, ${p.sex}</div></div></div>
+      <p class="concern">${p.concern}</p>
+      <div class="hbadges" style="margin-bottom:12px"><span class="badge b-${p.color}">${p.tag}</span><span class="badge b-${TIER_C[pr.tier]}">${pr.tier} priority</span></div>
+      ${kv('Plan', p.plan)}${kv('Language', p.language)}${kv('Open signals', pr.sig.length)}
+      <div class="btn-row mt"><a class="btn" href="#${lid}" style="text-align:center;text-decoration:none">Member 360</a><a class="btn" href="#${lid}-outreach" style="text-align:center;text-decoration:none">Outreach</a></div>
+    </div>`; }).join('')}</div>`;
+}
+
+/* =====================================================================
+   MEMBER 360
+   ===================================================================== */
+function memberView(pid, tab){
+  const p = getP(pid); const pr = priority(p); const lid = pid.toLowerCase();
+  const tabs = [['overview','Overview'],['clinical','Clinical & meds'],['timeline','Timeline'],['social','Social & SDOH'],['data','Data & sources']];
+  if(p.identity) tabs.push(['identity','Identity review']);
+  tabs.push(['outreach','Outreach & documentation']);
+  if(!tabs.some(t => t[0] === tab)) tab = 'overview';
+  const body = { overview:ovTab, clinical:clinTab, timeline:tlTab, social:socTab, data:dataTab, identity:idTab, outreach:outTab }[tab](p, pr);
+  return `
+  <a class="back" href="#queue">‹ Back to work queue</a>
+  <div class="mhead">
+    <div class="who"><span class="av lg av-${p.color}">${p.initials}</span><div><h1>${p.name} <span class="h1-sub">(${p.id})</span></h1><p class="sub">${p.mid} · ${p.age} · ${p.sex} · ${p.plan} · ${p.language} · PCP: ${p.pcp}</p></div></div>
+    <div class="hbadges"><span class="badge lg b-${TIER_C[pr.tier]}">${pr.tier} priority</span><span class="badge lg b-${p.color}">${p.tag}</span>${dateChip()}</div>
+  </div>
+  <nav class="tabs" aria-label="Member sections">${tabs.map(([k,l]) => `<a class="tab ${k === tab ? 'active' : ''}" href="#${lid}-${k}" ${k === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
+  ${body}`;
+}
+function banner(p, pr){
+  const c = pr.tier === 'High' ? 'red' : pr.tier === 'Medium' ? 'amber' : 'gray';
+  const detail = pr.sig.filter(x => x.k !== 'discharge').slice(0, 3).map(x => h(x.t)).join(' · ');
+  return `<div class="banner ${c}"><p class="bl">Current situation</p><p class="bh">${p.headline}</p>${detail ? `<p class="bd">${detail}</p>` : ''}</div>`;
+}
+function snapshotCard(p){
+  const la = lastOf(p.adt.filter(a => !excludedId(p, a.mid)));
+  const pcp = lastOf(p.docs.filter(d => d.type === 'PCP visit note'));
+  let r = '';
+  if(la){ const lag = days(la.date, la.received);
+    r += kv('Recent event', `${la.type} · ${fmt(la.date)}`) + kv('Reason', la.dx ? h(la.dx) : '<span class="flag">Not recorded</span>') + kv('ADT received', `${fmt(la.received)} · ${lag === 0 ? 'same day' : lag+' day'+(lag > 1 ? 's' : '')+' after event'}`); }
+  if(pcp) r += kv('Last PCP note', `${fmt(pcp.date)} · ${h(pcp.summary.split(';')[0].replace(/\.$/,''))}`);
+  if(p.identity){ const n = p.adt.filter(a => a.type === 'ED visit' && confirmedIds(p).includes(a.mid) && days(a.date, TODAY) <= 45).length; r += kv('ED visits, 45 days', `${n} confirmed${p.identity.status === 'unresolved' || p.identity.status === 'escalated' ? ' + 1 unverified' : ''}`); }
+  if(p.eventConflict) r += kv('Event cause', p.eventConflict.resolved ? h(p.eventConflict.resolved.value) : '<span class="flag">Unresolved</span>');
+  if(p.followup) r += kv('Follow-up', p.followup.status === 'unknown' ? '<span class="flag">Status unknown</span>' : h(p.followup.text));
+  if(p.trend) r += kv('Clinical trend', p.trend.addressed ? 'PCP follow-up coordinated' : '<span class="flag">A1c worsening</span>');
+  return `<div class="card"><h3><span class="dot"></span>Clinical snapshot</h3>${r}<p class="fine">No diagnosis is inferred beyond what the records state.</p></div>`;
+}
+function medsCard(p, full){
+  let r = '';
+  p.meds.forEach(m => {
+    if(isConflict(m) && !m.resolved){
+      r += `<div class="box coral"><p class="bt">${m.drug} · conflicting doses${m.highRisk ? ' · high-risk drug' : ''}</p>${m.sources.map(x => `<p>${x.dose} · ${h(x.label)} (${fmt(x.date)})</p>`).join('')}<button class="btn btn-sm" data-act="reconcile" data-pid="${p.id}" data-id="${m.id}">Reconcile</button></div>`;
+    } else if(m.resolved){
+      r += `<div class="box green"><p class="bt">${m.drug} · verified ${h(m.resolved.dose)}</p><p>${h(m.resolved.via)} · ${h(m.resolved.at)}</p></div>`;
+    } else if(m.duplicate && p.identity && p.identity.status !== 'separate'){
+      r += `<div class="box amber"><p class="bt">${m.drug} · ${m.sources[0].dose}</p><p>Recorded under two member IDs; ${p.identity.status === 'linked' ? 'linked by RN, counted once' : 'kept separate until identity is verified'}.</p></div>`;
+    } else {
+      r += kv(m.drug, m.sources[0].dose) + `<p class="muted" style="margin:-4px 0 6px;font-size:13px">${h(m.sources[0].label)} (${fmt(m.sources[0].date)})${m.note ? ' · <span class="flag">'+h(m.note)+'</span>' : ''}</p>`;
+    }
+  });
+  signals(p).filter(x => x.k.startsWith('fill-') || x.k.startsWith('gap-')).forEach(x => {
+    const m = p.meds.find(m => x.k.endsWith(m.id));
+    r += `<div class="box amber"><p class="bt">Pharmacy check</p><p>${h(x.t)}.</p><p style="font-size:13px;font-style:italic;margin-top:4px">${x.k.startsWith('fill-') ? 'Processing lag vs access gap is unknown; not proof of non-adherence.' : 'A refill gap does not prove non-adherence; cash or discount-card fills never reach the feed.'}</p><button class="btn btn-sm" data-act="fillcheck" data-pid="${p.id}" data-id="${m.id}">Record fill check</button></div>`;
+  });
+  p.meds.filter(m => m.fillCheck).forEach(m => { r += `<div class="box ${m.fillCheck.ok ? 'green' : 'amber'}"><p class="bt">${m.drug} fill check</p><p>${h(m.fillCheck.result)} · ${h(m.fillCheck.at)}</p></div>`; });
+  return `<div class="card"><h3><span class="dot" style="background:var(--coral)"></span>Medication reconciliation</h3>${r}<p class="fine">No active dose is inferred from conflicting sources. The workbench never changes a medication.</p></div>`;
+}
+function trustCard(p){
+  return `<div class="card"><h3><span class="dot"></span>Data &amp; source trust</h3>${trust(p).map(t => `<div class="trust"><div><p class="tn">${t.src}</p><p class="ts">${h(t.sub)}</p></div>${stBadge(t.st)}</div>`).join('')}</div>`;
+}
+function socialCard(p){
+  const s = p.sdoh;
+  if(!s.date) return `<div class="card"><h3><span class="dot"></span>Social &amp; SDOH</h3><p class="muted" style="margin:0">No assessment on file. Complete it once identity and a contact route are verified.</p></div>`;
+  const age = days(s.date, TODAY);
+  return `<div class="card"><h3><span class="dot"></span>Social &amp; SDOH</h3>${kv('Housing', h(s.housing))}${kv('Transport', h(s.transport))}${kv('Food access', h(s.food))}${kv('Support', h(s.support))}<p class="fine" style="font-style:normal">Assessment dated ${fmtY(s.date)} ${age > 180 ? '<span class="badge b-amber">Stale</span>' : ''}</p></div>`;
+}
+function timelineItems(p){
+  const ev = [];
+  p.adt.forEach(a => { if(!excludedId(p, a.mid)) ev.push({ d:a.date, s:'ADT', t:`${a.type} · ${a.facility}`, x:(a.dx || 'Diagnosis not recorded') + (a.mid !== p.mid ? ` · under ${a.mid}` : '') + (days(a.date, a.received) > 0 ? ` · received ${fmt(a.received)}` : ''), on: days(a.date, TODAY) <= 10 }); });
+  p.docs.forEach(d => ev.push({ d:d.date, s:'Clinical', t:d.type, x: d.status === 'missing' ? 'Not received' : d.status === 'restricted' ? 'Restricted record' : d.summary }));
+  p.fills.forEach(f => { if(!excludedId(p, f.mid)) ev.push({ d:f.date, s:'Pharmacy', t:`${f.drug} filled, ${f.days}-day supply`, x:f.pharmacy + (f.mid !== p.mid ? ` · under ${f.mid}` : '') }); });
+  p.claims.forEach(c => { if(!excludedId(p, c.mid)) ev.push({ d:c.service, s:'Claims', t:c.desc, x: c.received ? `Claim received ${fmt(c.received)} (${days(c.service, c.received)}-day lag)` : 'Claim not received yet' }); });
+  p.contacts.forEach(c => ev.push({ d:c.date, s:'Outreach', t:c.outcome, x:`${c.channel} · ${c.party}${c.time ? ' · '+c.time : ''}` }));
+  if(p.sdoh.date) ev.push({ d:p.sdoh.date, s:'SDOH', t:'Social needs assessment', x: p.sdoh.needs.join(', ') || 'No needs reported' });
+  S.notes.filter(n => n.pid === p.id).forEach(n => ev.push({ d:iso(TODAY), s:'Note', t:'Case note signed by RN', x:n.at }));
+  return ev.sort((a,b) => toD(b.d) - toD(a.d));
+}
+function timelineList(items){
+  return `<ul class="tl">${items.map(e => `<li><div class="rail"><span class="pin ${days(e.d, TODAY) > 10 ? 'dim' : ''}"></span><span class="bar"></span></div><div class="tc"><div class="td">${fmt(e.d)}${srcTag(e.s)}</div><div class="tt">${h(e.t)}</div><div class="tx">${h(e.x)}</div></div></li>`).join('')}</ul>`;
+}
+function nbaCard(p){
+  const acts = allActions(p);
+  return `<div class="card nba"><h3>Next best action for Maria</h3>
+    ${acts.length ? `<ul class="acts">${acts.map(a => `<li class="${isDone(p.id, a.id) ? 'done' : ''}"><input type="checkbox" data-act="act-toggle" data-pid="${p.id}" data-id="${a.id}" ${isDone(p.id, a.id) ? 'checked' : ''} aria-label="Mark done: ${h(a.t)}"><span>${h(a.t)}</span><button class="linkbtn" data-act="act-edit" data-pid="${p.id}" data-id="${a.id}">Edit</button></li>`).join('')}</ul>` : '<p style="margin:0">No open actions. Everything on file is verified.</p>'}
+    <button class="linkbtn mt" data-act="act-add" data-pid="${p.id}">+ Add an action</button>
+    <p class="fine" style="color:var(--blue)">Editable suggestions. Actions disappear when the underlying record is resolved; no medication change is auto-applied.</p></div>`;
+}
+function ovTab(p, pr){
+  return `${banner(p, pr)}
+  <div class="grid3">${snapshotCard(p)}${medsCard(p)}${trustCard(p)}${socialCard(p)}<div class="card"><h3><span class="dot"></span>Recent timeline</h3>${timelineList(timelineItems(p).slice(0, 4))}<a class="linkbtn" href="#${p.id.toLowerCase()}-timeline">See full timeline</a></div>${nbaCard(p)}</div>`;
+}
+function clinTab(p){
+  const docs = `<div class="card"><h3><span class="dot" style="background:var(--purple)"></span>Clinical documents</h3><div class="scroll"><table class="data"><thead><tr><th>Document</th><th>Date</th><th>Received</th><th>Source</th><th>Status</th><th></th></tr></thead><tbody>
+    ${p.docs.map(d => { const restricted = d.status === 'restricted' && !S.revealed[p.id+d.id];
+      const act = d.status === 'missing' && !d.requested ? `<button class="btn btn-sm" data-act="req-doc" data-pid="${p.id}" data-id="${d.id}">Request from hospital</button>` : restricted ? `<button class="btn btn-sm" data-act="reveal" data-pid="${p.id}" data-id="${d.id}">View note (logged)</button>` : '';
+      return `<tr><td><b>${d.type}</b><br><span class="muted">${restricted ? 'Restricted content hidden' : h(d.summary)}</span></td><td>${fmt(d.date)}</td><td>${d.received ? fmt(d.received) : '—'}</td><td>${d.source}</td><td>${stBadge(d.status === 'missing' ? (d.requested ? 'requested' : 'missing') : d.status === 'received' ? 'current' : d.status === 'conflicting' ? (p.eventConflict && p.eventConflict.resolved ? 'verified' : 'conflicting') : 'restricted')}</td><td>${act}</td></tr>`; }).join('')}
+  </tbody></table></div></div>`;
+  const extra = [];
+  if(p.eventConflict) extra.push(`<div class="card"><h3><span class="dot" style="background:var(--coral)"></span>Event description</h3>${p.eventConflict.resolved ? `<div class="box green"><p class="bt">Clarified: ${h(p.eventConflict.resolved.value)}</p><p>${h(p.eventConflict.resolved.via)} · ${h(p.eventConflict.resolved.at)}</p></div>` : `<div class="box coral"><p class="bt">Sources disagree</p><p>${h(p.eventConflict.a)}</p><p>${h(p.eventConflict.b)}</p></div><p class="muted" style="font-size:13.5px">Fainting points to a cardiac or neurological cause and needs different follow-up from a trip. She is also on an anticoagulant.</p><button class="btn" data-act="event" data-pid="${p.id}">Record clarified event</button>`}</div>`);
+  if(p.referral) extra.push(`<div class="card"><h3><span class="dot"></span>${p.referral.type} referral</h3>${kv('Submitted', fmtY(p.referral.submitted))}${kv('Status', p.referral.status === 'unknown' ? '<span class="flag">Unknown</span>' : h(p.referral.status))}<button class="btn mt" data-act="referral" data-pid="${p.id}">Update referral status</button></div>`);
+  if(p.followup) extra.push(`<div class="card"><h3><span class="dot"></span>Follow-up appointment</h3><p style="margin:0 0 8px">${h(p.followup.label)}.</p>${kv('Status', p.followup.status === 'unknown' ? '<span class="flag">Not visible in available records</span>' : h(p.followup.text))}${kv('7-day window ends', fmtY(addDays(lastDischarge(p).date, 7)))}<button class="btn mt" data-act="followup" data-pid="${p.id}">Update follow-up status</button></div>`);
+  if(p.trend) extra.push(`<div class="card"><h3><span class="dot"></span>Clinical trend</h3><p style="margin:0 0 10px">${h(p.trend.text)}.</p>${p.trend.addressed ? '<div class="box green"><p>PCP follow-up coordinated.</p></div>' : `<button class="btn" data-act="trend" data-pid="${p.id}">Mark PCP follow-up coordinated</button>`}</div>`);
+  return `<div class="grid2">${medsCard(p)}<div class="stack">${docs}${extra.join('')}</div></div>`;
+}
+function tlTab(p){
+  return `<div class="card"><h3><span class="dot"></span>Full timeline across all sources</h3><p class="muted" style="margin:-4px 0 14px;font-size:13.5px">Each entry is tagged with its source. Claims show service and received dates, so the lag is visible.</p>${timelineList(timelineItems(p))}</div>`;
+}
+function socTab(p){
+  const s = p.sdoh; const age = s.date ? days(s.date, TODAY) : null;
+  const form = `<div class="card"><h3><span class="dot" style="background:var(--pink)"></span>Social needs assessment</h3>
+    <p class="muted" style="margin:-4px 0 14px;font-size:13.5px">${s.date ? `Last assessed ${fmtY(s.date)}, ${age} days ago. ${age > 180 ? '<span class="badge b-amber">Stale</span> Reconfirm before acting on it.' : 'Current.'}` : 'No assessment on file.'}</p>
+    <form id="sdoh-form">
+      <div class="field"><label for="f-h">Housing</label><input type="text" id="f-h" name="housing" value="${h(s.housing)}"></div>
+      <div class="field"><label for="f-t">Transport</label><input type="text" id="f-t" name="transport" value="${h(s.transport)}"></div>
+      <div class="field"><label for="f-f">Food access</label><input type="text" id="f-f" name="food" value="${h(s.food)}"></div>
+      <div class="field"><label for="f-s">Support</label><input type="text" id="f-s" name="support" value="${h(s.support)}"></div>
+      <div class="field"><span class="fl">Current needs</span>${NEEDS.map(n => `<label class="check"><input type="checkbox" name="needs" value="${n}" ${s.needs.includes(n) ? 'checked' : ''}>${n}</label>`).join('')}</div>
+      <button type="button" class="btn btn-primary" data-act="sdoh-save" data-pid="${p.id}">Save reassessment (dated today)</button>
+    </form></div>`;
+  const side = [];
+  side.push(`<div class="card"><h3><span class="dot"></span>Contact preferences</h3>${kv('Language', p.language + (p.interpreter ? ' · interpreter' : ''))}${kv('Number', `${p.phone.number} ${stBadge(p.phone.status)}`)}${kv('Owner', h(p.phone.owner))}${p.preference ? kv('Preferred time', h(p.preference.window)) + `<p class="muted" style="font-size:13px;margin:4px 0 0">Source: ${h(p.preference.source)}.</p>${p.preference.inRules ? '<div class="box green mt"><p>Saved as a contact rule. Outreach screens warn outside this window.</p></div>' : `<div class="box amber mt"><p>This preference sits in a call note but is not a contact rule yet.</p><button class="btn btn-sm" data-act="pref-rule" data-pid="${p.id}">Add as contact rule</button></div>`}` : ''}</div>`);
+  if(p.caregiver) side.push(`<div class="card"><h3><span class="dot"></span>Caregiver</h3>${kv('Relationship', p.caregiver.relation)}${kv('Main contact', p.caregiver.primaryContact ? 'Yes' : 'No')}${kv('Authorization to discuss care', p.caregiver.authorized ? stBadge('verified') : '<span class="badge b-red">Not on file</span>')}${p.caregiver.auth ? `<p class="muted" style="font-size:13px;margin:6px 0 0">${h(p.caregiver.auth)}</p>` : `<button class="btn mt" data-act="cg-auth" data-pid="${p.id}">Record authorization</button>`}${p.sdoh.needs.includes('Caregiver support') ? '<div class="box amber mt"><p>Caregiver reports feeling stretched. Offer respite and caregiver-support resources.</p></div>' : ''}</div>`);
+  if(p.bh) side.push(`<div class="card"><h3><span class="dot" style="background:var(--purple)"></span>Sensitive information</h3><p style="margin:0">Behavioral-health details are shown only to authorized roles, on the minimum-necessary principle. Every view is written to the audit log.</p></div>`);
+  return `<div class="grid2">${form}<div class="stack">${side.join('')}</div></div>`;
+}
+function dataTab(p){
+  const tbl = (title, note, head, rows) => `<div class="card ds"><h3>${title} <small>${note}</small></h3><div class="scroll"><table class="data"><thead><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="${head.length}" class="muted">No records</td></tr>`}</tbody></table></div></div>`;
+  const ex = mid => excludedId(p, mid) ? ' class="excluded"' : '';
+  const flag = f => f ? `<span class="flag">${h(f)}</span>` : '';
+  const lagC = (a,b) => b ? days(a,b)+' d' : '—';
+  const out = [];
+  out.push(tbl('Member &amp; eligibility', 'Plan enrollment file', ['Canonical ID','Source IDs','Plan','PCP','Language','Match status'],
+    `<tr><td>${p.mid}</td><td>${p.identity ? p.identity.primary+', '+p.identity.alt : p.mid}</td><td>${p.plan}</td><td>${p.pcp}</td><td>${p.language}</td><td>${p.identity ? stBadge(p.identity.status) : stBadge('verified')}</td></tr>`));
+  out.push(tbl('ADT events', 'Hospital ADT feed via HIE', ['Event','Event date','Received','Lag','Facility','Diagnosis','Source ID','Flag'],
+    p.adt.map(a => `<tr${ex(a.mid)}><td>${a.type}</td><td>${fmt(a.date)}</td><td>${fmt(a.received)}</td><td>${lagC(a.date, a.received)}</td><td>${a.facility}</td><td>${a.dx ? h(a.dx) : '<span class="flag">Not recorded</span>'}</td><td>${a.mid}</td><td>${flag(excludedId(p,a.mid) ? 'Belongs to a different member' : a.flag)}</td></tr>`).join('')));
+  out.push(tbl('Discharge summaries &amp; clinical notes', 'Hospital / PCP EHR', ['Document','Date','Received','Source','Status'],
+    p.docs.map(d => `<tr><td>${d.type}</td><td>${fmt(d.date)}</td><td>${d.received ? fmt(d.received) : '—'}</td><td>${d.source}</td><td>${stBadge(d.status === 'missing' ? (d.requested ? 'requested' : 'missing') : d.status === 'received' ? 'current' : d.status)}</td></tr>`).join('')));
+  out.push(tbl('Medication lists &amp; orders', 'EHR medication and order feeds', ['Drug','Source','Dose','Date','Status'],
+    p.meds.map(m => m.sources.map((s,i) => `<tr><td>${i === 0 ? '<b>'+m.drug+'</b>' : ''}</td><td>${h(s.label)}</td><td>${s.dose}</td><td>${fmt(s.date)}</td><td>${i === 0 ? stBadge(m.resolved ? 'verified' : isConflict(m) ? 'conflicting' : m.duplicate ? 'duplicate' : 'current') : ''}</td></tr>`).join('')).join('')));
+  out.push(tbl('Pharmacy fills', 'PBM / pharmacy claims feed', ['Drug','Fill date','Days supply','Runs out','Pharmacy','Received','Source ID','Flag'],
+    p.fills.map(f => `<tr${ex(f.mid)}><td>${f.drug}</td><td>${fmt(f.date)}</td><td>${f.days}</td><td>${fmt(addDays(f.date, f.days))}</td><td>${f.pharmacy}</td><td>${fmt(f.received)}</td><td>${f.mid}</td><td>${flag(f.flag)}</td></tr>`).join('') + p.meds.filter(m => m.newAtDischarge && !p.fills.some(f => f.drug === m.drug)).map(m => `<tr><td>${m.drug}</td><td colspan="6" class="muted">No fill on record since discharge</td><td>${flag('Unconfirmed: lag or access gap')}</td></tr>`).join('')));
+  out.push(tbl('Medical claims', 'Health-plan claims administration', ['Type','Service','Received','Lag','Description','Source ID','Flag'],
+    p.claims.map(c => `<tr${ex(c.mid)}><td>${c.type}</td><td>${fmt(c.service)}</td><td>${c.received ? fmt(c.received) : '—'}</td><td>${lagC(c.service, c.received)}</td><td>${c.desc}</td><td>${c.mid}</td><td>${flag(c.flag)}</td></tr>`).join('')));
+  out.push(tbl('Contact history', 'Care-management CRM / telephony', ['Date','Time','Channel','Party','Outcome','Result'],
+    p.contacts.slice().sort((a,b) => toD(b.date) - toD(a.date)).map(c => `<tr><td>${fmt(c.date)}</td><td>${c.time || '—'}</td><td>${c.channel}</td><td>${c.party}</td><td>${h(c.outcome)}</td><td>${c.success ? stBadge('verified').replace('Verified','Connected') : c.wrong ? '<span class="badge b-red">Wrong number</span>' : '<span class="badge b-gray">Not connected</span>'}</td></tr>`).join('')));
+  out.push(tbl('SDOH &amp; HRA', 'Member HRA / care-management assessment', ['Housing','Transport','Food','Support','Assessed','Age'],
+    `<tr><td>${h(p.sdoh.housing)}</td><td>${h(p.sdoh.transport)}</td><td>${h(p.sdoh.food)}</td><td>${h(p.sdoh.support)}</td><td>${p.sdoh.date ? fmtY(p.sdoh.date) : '—'}</td><td>${p.sdoh.date ? days(p.sdoh.date, TODAY)+' d '+(days(p.sdoh.date, TODAY) > 180 ? stBadge('stale') : '') : stBadge('missing')}</td></tr>`));
+  return `<p class="muted" style="margin:0 0 14px">All eight datasets for this member, with the source, event date, received date and lag for every record. Records under an alternate ID stay visible but separate until identity is verified.</p>${out.join('')}`;
+}
+
+/* =====================================================================
+   IDENTITY REVIEW (P003)
+   ===================================================================== */
+function idTab(p){
+  const id = p.identity; const altRecs = [];
+  p.adt.filter(a => a.mid === id.alt).forEach(a => altRecs.push(`ADT ${a.type}: ${fmt(a.date)}, ${a.facility}`));
+  p.fills.filter(f => f.mid === id.alt).forEach(f => altRecs.push(`Pharmacy fill: ${f.drug}, ${fmt(f.date)}`));
+  p.claims.filter(c => c.mid === id.alt).forEach(c => altRecs.push(`Claim: ${c.desc}, service ${fmt(c.service)}`));
+  p.meds.filter(m => m.duplicate).forEach(m => altRecs.push(`Medication record: ${m.drug} ${m.sources[1].dose}`));
+  const open = id.status === 'unresolved' || id.status === 'escalated';
+  const bn = open
+    ? `<div class="banner amber"><p class="bl">Possible alternate identity, unresolved${id.status === 'escalated' ? ' · escalated to identity team' : ''}</p><p class="bh">Keep source records separate until verified using approved identifiers.</p></div>`
+    : `<div class="banner green"><p class="bl">Identity resolved</p><p class="bh">${id.status === 'linked' ? `${id.alt} records were linked to ${id.primary} after verification.` : `${id.alt} belongs to a different member; its records are excluded from this case.`}</p><p class="bd">${h(id.via || '')}</p></div>`;
+  const opt = (k, t, sub, c) => `<label class="opt ${ui.idChoice === k ? 'on' : ''}"><input type="radio" name="idc" data-act="id-choice" data-k="${k}" ${ui.idChoice === k ? 'checked' : ''} ${open ? '' : 'disabled'}><span><b>${t}</b><small style="color:var(--${c})">${sub}</small></span></label>`;
+  let action = '';
+  if(open && ui.idChoice === 'verify') action = `<div class="card mt" style="background:var(--surface-2)"><form id="id-form">
+      <div class="field"><span class="fl">Evidence checked (at least two)</span>
+        <label class="check"><input type="checkbox" name="ev" value="Name and date of birth match in the enrollment file">Name and date of birth match in the enrollment file</label>
+        <label class="check"><input type="checkbox" name="ev" value="Address matches the plan record">Address matches the plan record</label>
+        <label class="check"><input type="checkbox" name="ev" value="Member confirmed the Sep 29 visit through a verified channel">Member confirmed the Sep 29 visit through a verified channel</label></div>
+      <div class="field"><span class="fl">Result</span>
+        <label class="check"><input type="radio" name="res" value="same">Same person: link ${id.alt} records to ${id.primary}</label>
+        <label class="check"><input type="radio" name="res" value="different">Different people: keep ${id.alt} out of this case</label></div>
+      <p class="form-err" id="id-err" role="alert"></p>
+      <button type="button" class="btn btn-primary" data-act="id-verify" data-pid="${p.id}">Record verification</button></form></div>`;
+  if(open && ui.idChoice === 'escalate') action = `<div class="card mt" style="background:var(--surface-2)"><p style="margin:0 0 10px">Send this case to the identity team for manual review. Outreach stays on hold and the records stay separate.</p><button class="btn btn-primary" data-act="id-escalate" data-pid="${p.id}" ${id.status === 'escalated' ? 'disabled' : ''}>${id.status === 'escalated' ? 'Already escalated' : 'Escalate for manual review'}</button></div>`;
+  if(open && ui.idChoice === 'separate') action = `<p class="muted mt" style="margin-bottom:0">Active safeguard: ${id.alt} records stay visible but are not counted, merged or used for outreach.</p>`;
+  return `${bn}
+  <div class="grid2">
+    <div class="card"><h3>Identity evidence</h3>
+      <div class="idcards"><div class="idc" style="background:var(--blue-bg)"><p class="il" style="color:var(--blue)">Primary case ID</p><p class="iv">${id.primary}</p><span class="badge b-blue">Primary source</span></div>
+      <div class="idc" style="background:var(--amber-bg)"><p class="il" style="color:var(--amber)">Alternate source ID</p><p class="iv">${id.alt}</p>${stBadge(id.status === 'unresolved' ? 'unresolved' : id.status)}</div></div>
+      <p style="font-weight:600;color:var(--text-2);margin:0 0 8px;font-size:14px">Records observed under ${id.alt}:</p>
+      <ul style="margin:0;padding-left:18px;font-size:14.5px">${altRecs.map(r => `<li>${h(r)}</li>`).join('')}</ul></div>
+    <div class="card"><h3>Resolution safeguards</h3>
+      <ul style="margin:0;padding-left:18px;font-size:14.5px;line-height:1.8"><li>Verify with approved member identifiers and source records.</li><li>Keep ${id.primary} and ${id.alt} records separate pending review.</li><li>Never merge or double-count possible duplicates automatically.</li><li>Escalate an unresolved link for manual identity review.</li></ul></div>
+  </div>
+  <div class="card mt"><h3>Next step${open ? ', not yet resolved' : ''}</h3>
+    <div class="opts">${opt('verify','Verify identity through approved process','Recommended','blue')}${opt('separate','Keep alternate-ID records separate','Active safeguard','link')}${opt('escalate','Escalate for manual review','If unresolved','amber')}</div>
+    ${action}</div>`;
+}
+
+/* =====================================================================
+   OUTREACH & DOCUMENTATION
+   ===================================================================== */
+function outTab(p){
+  const block = outreachBlock(p);
+  if(block.length) return holdView(p, block);
+  const o = outState(p.id); const lc = lastOf(p.contacts);
+  const reached = o.outcome === 'reached' || o.outcome === 'reached-cg';
+  const sdohT = p.sdoh.date ? `${h(p.sdoh.transport)} (assessed ${fmt(p.sdoh.date)})` : 'Not assessed';
+  const ctx = `<div class="card"><h3>${I.phone.replace('<svg','<svg style="width:18px;height:18px;color:var(--accent)"')}Member context</h3>
+    ${kv('Contact', `${h(p.phone.type)} (${h(p.phone.owner.toLowerCase())}) ${stBadge(p.phone.status)}`)}${kv('Number', p.phone.number)}${kv('Last attempt', lc ? `${fmt(lc.date)} · ${h(lc.outcome.split(';')[0])}` : 'None')}${kv('Language', p.language + (p.interpreter ? ', interpreter' : ' (preferred)'))}${p.caregiver ? kv('Caregiver', `${p.caregiver.relation}; authorization ${p.caregiver.authorized ? 'on file' : 'not recorded'}`) : ''}${kv('Transport', sdohT)}</div>`;
+  const goals = suggestedTasks(p);
+  const goalsCard = `<div class="card nba"><h3>Today’s outreach goals</h3>${goals.length ? `<ul class="acts">${goals.map(a => `<li class="${isDone(p.id, a.id) ? 'done' : ''}"><input type="checkbox" data-act="act-toggle" data-pid="${p.id}" data-id="${a.id}" ${isDone(p.id, a.id) ? 'checked' : ''} aria-label="Mark done"><span>${h(a.t)}</span></li>`).join('')}</ul>` : '<p style="margin:0;color:var(--blue)">All goals are done.</p>'}</div>`;
+  let warn = '';
+  if(p.preference){ const hr = Math.floor((8*60 + S.clock)/60); if(hr < p.preference.start || hr >= p.preference.end) warn = `<div class="box amber"><p class="bt">Outside the member’s preferred time</p><p>It is ${nowLabel()}. ${p.name.split(' ')[0]} asked for ${p.preference.window.toLowerCase()}, in ${p.preference.language}.</p><button class="btn btn-sm" data-act="schedule-call" data-pid="${p.id}">Schedule call for 2:00 PM today</button></div>`; }
+  if(p.caregiver && p.caregiver.primaryContact && !p.caregiver.authorized) warn += `<div class="box red"><p class="bt">Caregiver authorization not on file</p><p>Do not discuss health details with the ${p.caregiver.relation.toLowerCase()} until the member’s permission is recorded.</p><button class="btn btn-sm" data-act="cg-auth" data-pid="${p.id}">Record authorization</button></div>`;
+  const fu = suggestedTasks(p);
+  const inter = `<div class="card"><h3>${I.phone.replace('<svg','<svg style="width:18px;height:18px;color:var(--accent)"')}Outreach interaction</h3>
+    <div class="status-pill ${o.briefSaved ? 'green' : 'blue'}">${I.check}${o.briefSaved ? 'Pre-call brief saved' : 'Ready for outreach'}</div>
+    ${warn}
+    <div class="field"><label for="oc">Call outcome</label><select id="oc" data-bind="outcome" data-pid="${p.id}"><option value="">Select outcome</option>${Object.entries(OUTCOMES).map(([k,v]) => `<option value="${k}" ${o.outcome === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    <div class="field"><label for="cn">Member-reported concerns${reached ? ' (required)' : ''}</label><textarea id="cn" rows="3" data-bind="concerns" data-pid="${p.id}" placeholder="Capture symptoms, medication use, questions and barriers during the call">${h(o.concerns)}</textarea></div>
+    <p class="fl" style="font-weight:600;font-size:13.5px;margin:0 0 8px">Suggested discussion prompts</p>
+    <ul class="prompts">${prompts(p).map(x => `<li>${h(x)}</li>`).join('')}</ul>
+    <div class="box" style="background:var(--surface-2);color:var(--text)"><p class="bt">Suggested follow-up tasks, confirm after the call</p>${fu.length ? fu.map((a,i) => `<label class="check" style="margin-top:8px"><input type="checkbox" data-bind="fu" data-pid="${p.id}" data-i="${i}" ${o.fu[i] ? 'checked' : ''}>${h(a.t)}</label>`).join('') : '<p class="muted">None.</p>'}</div>
+  </div>`;
+  let ai;
+  if(!o.outcome){
+    const brief = o.brief || buildBrief(p);
+    ai = `<div class="box purple"><p class="bt">AI pre-call brief, not a call note</p><p style="font-size:13px">Generated from linked records. Conflicts and gaps are kept, not resolved.</p></div>
+      ${o.editing ? `<textarea rows="11" data-bind="brieftext" data-pid="${p.id}" aria-label="Edit pre-call brief">${h(brief)}</textarea><div class="btn-row mt"><button class="btn" data-act="brief-cancel" data-pid="${p.id}">Cancel</button><button class="btn btn-primary" data-act="brief-done" data-pid="${p.id}">Done editing</button></div>` : `<p class="brief">${h(brief)}</p>`}
+      ${gapsBox(noteGaps(p, o))}
+      ${o.editing ? '' : `<div class="btn-row"><button class="btn" data-act="brief-edit" data-pid="${p.id}">Edit brief</button><button class="btn btn-primary" data-act="brief-save" data-pid="${p.id}">${o.briefSaved ? 'Brief saved' : 'Save pre-call brief'}</button></div>`}
+      <p class="fine">Pick a call outcome to switch the assistant to drafting the case note.</p>`;
+  } else if(!o.draft){
+    ai = `<div class="box purple"><p class="bt">Ready to draft the case note</p><p style="font-size:13px">The draft uses the call outcome, the concerns you captured and the open items on file. You review and sign it.</p></div>
+      ${gapsBox(noteGaps(p, o))}
+      <button class="btn btn-primary" data-act="draft" data-pid="${p.id}" style="width:100%">Draft case note</button>`;
+  } else {
+    const g = noteGaps(p, o);
+    ai = `<div class="box purple"><p class="bt">Draft case note, needs RN review</p><p style="font-size:13px">Edit freely. Nothing is saved to the record until you sign.</p></div>
+      <textarea rows="12" data-bind="drafttext" data-pid="${p.id}" aria-label="Draft case note">${h(o.draft)}</textarea>
+      ${gapsBox(g)}
+      <label class="check"><input type="checkbox" data-bind="reviewed" data-pid="${p.id}" ${o.reviewed ? 'checked' : ''}>I reviewed this note and it reflects the call.</label>
+      <p class="form-err" id="sign-err" role="alert"></p>
+      <div class="btn-row"><button class="btn" data-act="draft-discard" data-pid="${p.id}">Discard draft</button><button class="btn btn-primary" data-act="sign" data-pid="${p.id}" ${o.reviewed ? '' : 'disabled'}>Approve and sign</button></div>`;
+  }
+  const notes = S.notes.filter(n => n.pid === p.id);
+  const notesCard = notes.length ? `<div class="card mt"><h3>Signed notes (${notes.length})</h3>${notes.slice().reverse().map(n => `<div class="box green"><p class="bt">${h(n.at)} · ${h(n.by)}</p><p style="white-space:pre-wrap;font-size:13.5px">${h(n.text)}</p></div>`).join('')}</div>` : '';
+  return `<div class="grid3" style="grid-template-columns:minmax(0,0.9fr) minmax(0,1.05fr) minmax(0,1.15fr)"><div class="stack">${ctx}${goalsCard}</div>${inter}<div><div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:var(--purple)" aria-hidden="true"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/></svg>AI documentation assistant</h3>${ai}</div>${notesCard}</div></div>`;
+}
+function gapsBox(g){ return g.length ? `<div class="box amber"><p class="bt">Missing / to verify</p><ul style="margin:4px 0 0;padding-left:18px">${g.map(x => `<li>${h(x)}</li>`).join('')}</ul></div>` : `<div class="box green"><p>Nothing missing on file.</p></div>`; }
+function holdView(p, block){
+  const idOpen = block.includes('identity'); const phOpen = block.includes('phone');
+  const lid = p.id.toLowerCase();
+  const att = p.contacts.slice().sort((a,b) => toD(b.date) - toD(a.date));
+  const step = (n, cls, txt, extra) => `<li><span class="n ${cls}">${cls === 'ok' ? '✓' : n}</span><div class="sx">${txt}${extra || ''}</div></li>`;
+  return `<div class="banner red"><p class="bl">Outreach paused${phOpen ? ', do not use the current number' : ''}</p><p class="bh">${phOpen ? 'Phone owner is unverified; one earlier call reached an unrelated person.' : 'Contact route verified. Identity still needs to be resolved.'}</p></div>
+  <div class="grid2">
+    <div class="card"><h3>Contact history, ${phOpen ? 'current number' : 'all numbers'}</h3>
+      <ul class="tl">${att.map(c => `<li><div class="rail"><span class="pin" style="background:${c.wrong ? '#D64545' : c.success ? '#3B8A2E' : '#E0A33B'}"></span><span class="bar"></span></div><div class="tc"><div class="td">${fmt(c.date)} · ${c.time || ''}</div><div class="tt">${h(c.outcome)}</div></div></li>`).join('')}</ul>
+      <div class="box red"><p class="bt">Guardrail</p><p>Stop using this number. Do not disclose PHI to an unverified party.</p></div></div>
+    <div class="card"><h3>Safe next steps</h3>
+      <ul class="steps">
+        ${step(1, phOpen ? '' : 'ok', 'Obtain a trusted contact route through approved plan sources.', phOpen ? `<br><button class="btn btn-sm mt" data-act="route" data-pid="${p.id}">Record approved contact route</button>` : ` <span class="muted">(${h(p.phone.source || 'verified')})</span>`)}
+        ${step(2, idOpen ? '' : 'ok', `Verify member identity before linking ${p.identity ? p.identity.alt : ''} records.`, idOpen ? `<br><a class="btn btn-sm mt" style="display:inline-block;text-decoration:none" href="#${lid}-identity">Open identity review</a>` : '')}
+        ${step(3, 'stop', 'Do not contact or disclose information through the unverified number.')}
+        ${step(4, '', 'Resume outreach only after identity and contact route are confirmed.')}
+      </ul>
+      <div class="box amber"><p class="bt">Workflow state</p><p><b>Outreach on hold${idOpen ? ' · identity link unconfirmed' : ''}${phOpen ? ' · contact route unverified' : ''}</b></p></div></div>
+  </div>`;
+}
+
+/* =====================================================================
+   TASKS · ALERTS · REPORTS
+   ===================================================================== */
+function tasksView(){
+  const t = S.tasks.slice().sort((a,b) => a.done - b.done || toD(a.due) - toD(b.due));
+  return `${pageTop('Tasks', 'Created from signed notes, document requests and identity escalations. Add your own below.')}
+  <div class="card">${t.length ? `<div class="scroll"><table class="data"><thead><tr><th style="width:36px"></th><th>Task</th><th>Member</th><th>Due</th><th>Created from</th></tr></thead><tbody>
+    ${t.map(x => { const p = getP(x.pid); return `<tr style="${x.done ? 'opacity:.55' : ''}"><td><input type="checkbox" data-act="task-toggle" data-id="${x.id}" ${x.done ? 'checked' : ''} aria-label="Mark task done" style="width:16px;height:16px;accent-color:var(--accent)"></td><td style="${x.done ? 'text-decoration:line-through' : ''}">${h(x.text)}</td><td><a class="pname" style="font-size:14px" href="#${x.pid.toLowerCase()}">${p.name}</a></td><td>${x.done ? 'Done' : dueLabel(x.due)}</td><td class="muted">${h(x.from)}</td></tr>`; }).join('')}
+  </tbody></table></div>` : empty('No tasks yet', 'Tasks appear when you sign a case note with follow-ups, request a document or escalate an identity review.')}</div>
+  <div class="card mt"><h3>Add a task</h3><form id="task-form" class="grid3" style="align-items:end">
+    <div class="field" style="margin:0"><label for="t-p">Member</label><select id="t-p" name="pid">${S.patients.map(p => `<option value="${p.id}">${p.name} (${p.id})</option>`).join('')}</select></div>
+    <div class="field" style="margin:0"><label for="t-t">Task</label><input type="text" id="t-t" name="text" placeholder="e.g. Call pharmacy about refill"></div>
+    <div class="field" style="margin:0"><label for="t-d">Due</label><select id="t-d" name="due"><option value="0">Today</option><option value="1">Tomorrow</option><option value="4">This week</option></select></div>
+  </form><p class="form-err" id="task-err" role="alert"></p><button class="btn btn-primary mt" data-act="task-add">Add task</button></div>`;
+}
+function alertsView(){
+  const ev = [];
+  S.patients.forEach(p => p.adt.forEach(a => { if(!excludedId(p, a.mid)) ev.push({ p, a }); }));
+  ev.sort((x,y) => toD(y.a.received) - toD(x.a.received));
+  const dq = [];
+  S.patients.forEach(p => { signals(p).filter(x => !['discharge','window','ed'].includes(x.k)).forEach(x => dq.push({ p, x })); });
+  dq.sort((a,b) => b.x.pts - a.x.pts);
+  const sev = pts => pts >= 3 ? ['High','red'] : pts === 2 ? ['Medium','amber'] : ['Low','gray'];
+  return `${pageTop('Alerts', 'Hospital events and data-quality issues, deduplicated and tiered by severity.')}
+  <div class="card"><h3>Hospital ADT feed</h3><p class="muted" style="margin:-4px 0 12px;font-size:13.5px">Event time and received time are shown separately; the gap is itself information.</p><div class="scroll"><table class="data"><thead><tr><th>Member</th><th>Event</th><th>Event date</th><th>Received</th><th>Lag</th><th>Diagnosis</th><th></th></tr></thead><tbody>
+    ${ev.map(({p, a}) => { const k = p.id+a.id; const lag = days(a.date, a.received); return `<tr style="${S.reviewed[k] ? 'opacity:.55' : ''}"><td><a class="pname" style="font-size:14px" href="#${p.id.toLowerCase()}">${p.name}</a><div class="pid">${a.mid}</div></td><td>${a.type}</td><td>${fmt(a.date)}</td><td>${fmt(a.received)}</td><td>${lag > 1 ? `<span class="badge b-amber">${lag} days</span>` : lag+' d'}</td><td>${a.dx ? h(a.dx) : '<span class="flag">Not recorded</span>'}${a.mid !== p.mid ? ' <span class="badge b-amber">Alternate ID</span>' : ''}</td><td><button class="btn btn-sm" data-act="alert-review" data-k="${k}">${S.reviewed[k] ? 'Reviewed' : 'Mark reviewed'}</button></td></tr>`; }).join('')}
+  </tbody></table></div></div>
+  <div class="card mt"><h3>Data-quality alerts</h3><p class="muted" style="margin:-4px 0 12px;font-size:13.5px">One alert per underlying issue. James Carter’s alternate-ID records across ADT, pharmacy and claims appear once, not three times.</p><div class="scroll"><table class="data"><thead><tr><th>Severity</th><th>Member</th><th>Issue</th></tr></thead><tbody>
+    ${dq.length ? dq.map(({p, x}) => { const s = sev(x.pts); return `<tr><td><span class="badge b-${s[1]}">${s[0]}</span></td><td><a class="pname" style="font-size:14px" href="#${p.id.toLowerCase()}">${p.name}</a></td><td>${h(x.t)}</td></tr>`; }).join('') : '<tr><td colspan="3" class="muted">No open data-quality issues.</td></tr>'}
+  </tbody></table></div></div>`;
+}
+function reportsView(){
+  const cov = coverage(), orr = outreachRate();
+  const conflicts = S.patients.reduce((a,p) => a + p.meds.filter(m => isConflict(m) && !m.resolved).length, 0);
+  const stale = S.patients.filter(p => p.sdoh.date && days(p.sdoh.date, TODAY) > 180).length;
+  const lags = []; S.patients.forEach(p => p.adt.forEach(a => lags.push(days(a.date, a.received))));
+  const clag = []; S.patients.forEach(p => p.claims.forEach(c => { if(c.received) clag.push(days(c.service, c.received)); }));
+  const avg = a => a.length ? (a.reduce((x,y) => x+y, 0)/a.length) : 0;
+  const notes = S.notes.length;
+  return `${pageTop('Reports', 'Pilot metrics and guardrails, computed live from the synthetic records.')}
+  <div class="kpis">
+    <div class="kpi"><p class="kl">Data-trust coverage</p><p class="kv2">${cov.pct}%</p><p class="kt">${cov.ok} of ${cov.total} records show source, event date and received date. Target 95%+.</p></div>
+    <div class="kpi"><p class="kl">Outreach success rate</p><p class="kv2">${orr.pct}%</p><p class="kt">${orr.succ} connected of ${orr.valid} valid attempts (wrong numbers excluded). Target +10 points.</p></div>
+    <div class="kpi"><p class="kl">RN sign-off on notes</p><p class="kv2">${notes ? '100%' : '—'}</p><p class="kt">${notes} note${notes === 1 ? '' : 's'} signed, all by an RN. The assistant cannot sign.</p></div>
+    <div class="kpi"><p class="kl">Open medication conflicts</p><p class="kv2">${conflicts}</p><p class="kt">Resolved only by RN verification with a prescriber or pharmacy.</p></div>
+    <div class="kpi"><p class="kl">Stale social assessments</p><p class="kv2">${stale}</p><p class="kt">Older than 180 days with a reported need.</p></div>
+    <div class="kpi"><p class="kl">Average data lag</p><p class="kv2">${avg(lags).toFixed(1)} d</p><p class="kt">ADT alerts, vs ${Math.round(avg(clag))} days for received claims. This is why ADT, not claims, triggers outreach.</p></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Pilot metrics</h3><div class="scroll"><table class="data"><thead><tr><th>Metric</th><th>Baseline</th><th>Pilot target</th><th>Prototype reading</th></tr></thead><tbody>
+      <tr><td>Case preparation time</td><td>Measure in weeks 1–2</td><td>≥20% reduction</td><td class="muted">Needs live timing</td></tr>
+      <tr><td>Documentation time</td><td>Measure in weeks 1–2</td><td>≥20% reduction</td><td class="muted">Needs live timing</td></tr>
+      <tr><td>Outreach success rate</td><td>Measure current rate</td><td>+10 points</td><td>${orr.pct}%</td></tr>
+      <tr><td>Data-trust coverage</td><td>Audit current</td><td>≥95%</td><td>${cov.pct}%</td></tr>
+    </tbody></table></div><p class="fine">Targets are pilot hypotheses, not established benchmarks.</p>
+    ${cov.gaps.length ? `<div class="box amber mt"><p class="bt">Records below the trust bar</p><ul style="margin:4px 0 0;padding-left:18px">${cov.gaps.map(g => `<li>${h(g)}</li>`).join('')}</ul></div>` : ''}</div>
+    <div class="card"><h3>Guardrails</h3>${kv('Automated medication changes', '0')}${kv('Identities merged without RN verification', '0')}${kv('Notes signed without RN review', '0')}${kv('Calls logged to unverified numbers since hold', '0')}${kv('Sensitive-record views', S.audit.filter(a => a.text.startsWith('Viewed restricted')).length + ' (all logged)')}</div>
+  </div>
+  <div class="card mt"><h3>Audit log</h3>${S.audit.length ? `<div class="scroll"><table class="data"><thead><tr><th>Time</th><th>Member</th><th>Action by Maria R., RN</th></tr></thead><tbody>${S.audit.map(a => `<tr><td style="white-space:nowrap">${h(a.at)}</td><td>${a.pid ? getP(a.pid).name : '—'}</td><td>${h(a.text)}</td></tr>`).join('')}</tbody></table></div>` : empty('No actions logged yet', 'Every reconciliation, verification, note and sensitive-record view is recorded here.')}</div>`;
+}
+
+/* =====================================================================
+   MODAL · TOAST
+   ===================================================================== */
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600); }
+let lastFocus = null;
+function modal(o){
+  lastFocus = document.activeElement;
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal-h"><h3 id="mt">${o.title}</h3><button class="icon-btn" data-act="modal-close" aria-label="Close">×</button></div><form id="mform"><div class="modal-b">${o.lead ? `<p class="lead">${o.lead}</p>` : ''}${o.body}</div><p class="form-err" id="merr" role="alert" style="padding:0 22px"></p><div class="modal-f"><button type="button" class="btn" data-act="modal-close">Cancel</button><button type="submit" class="btn btn-primary">${o.confirm || 'Save'}</button></div></form></div></div>`;
+  const f = document.getElementById('mform');
+  f.addEventListener('submit', e => { e.preventDefault(); const err = o.onSave(new FormData(f), f); if(typeof err === 'string'){ document.getElementById('merr').textContent = err; return; } closeModal(); save(); render(true); if(o.done) toast(o.done); });
+  document.getElementById('ov').addEventListener('click', e => { if(e.target.id === 'ov') closeModal(); });
+  const first = f.querySelector('input:not([type=hidden]),select,textarea'); if(first) first.focus();
+}
+function closeModal(){ document.getElementById('modal-root').innerHTML = ''; if(lastFocus && document.body.contains(lastFocus)) lastFocus.focus(); }
+const sel = (name, opts) => `<select name="${name}" id="m-${name}">${opts.map(x => `<option>${x}</option>`).join('')}</select>`;
+
+/* =====================================================================
+   ACTIONS
+   ===================================================================== */
+const ACT = {
+  go(el){ location.hash = el.dataset.href; },
+  why(el, e){ e.stopPropagation(); ui.why[el.dataset.pid] = !ui.why[el.dataset.pid]; document.getElementById('qrows').innerHTML = queueRows(); },
+  filter(el){ ui.filter = el.dataset.f; render(true); },
+  reset(){ modal({ title:'Reset demo data?', lead:'This restores the original synthetic records and clears notes, tasks and the audit log in this browser.', confirm:'Reset data', body:'', onSave(){ S = fresh(); ui.idChoice = 'separate'; ui.why = {}; }, done:'Demo data reset' }); },
+  'modal-close'(){ closeModal(); },
+  'act-toggle'(el){ const { pid, id } = el.dataset; S.done[pid] = S.done[pid] || {}; S.done[pid][id] = !S.done[pid][id]; save(); render(true); },
+  'act-edit'(el){ const { pid, id } = el.dataset; const p = getP(pid); const a = allActions(p).find(x => x.id === id);
+    modal({ title:'Edit action', body:`<div class="field"><label for="m-t">Action</label><textarea name="t" id="m-t" rows="3">${h(a.t)}</textarea></div>`, onSave(fd){ const t = fd.get('t').trim(); if(!t) return 'Enter the action text.'; if(a.custom){ (S.custom[pid].find(x => x.id === id)).t = t; } else { S.edits[pid] = S.edits[pid] || {}; S.edits[pid][id] = t; } audit(pid, 'Edited a suggested action'); }, done:'Action updated' }); },
+  'act-add'(el){ const pid = el.dataset.pid;
+    modal({ title:'Add an action', body:`<div class="field"><label for="m-t">Action</label><textarea name="t" id="m-t" rows="3" placeholder="e.g. Ask the pharmacy about a 90-day supply"></textarea></div>`, onSave(fd){ const t = fd.get('t').trim(); if(!t) return 'Enter the action text.'; S.custom[pid] = S.custom[pid] || []; S.custom[pid].push({ id:'c'+uid(), t }); audit(pid, 'Added a custom action'); }, done:'Action added' }); },
+  reconcile(el){ const p = getP(el.dataset.pid); const m = p.meds.find(x => x.id === el.dataset.id);
+    modal({ title:`Reconcile ${m.drug}`, lead:`Choose the dose you verified. The workbench records your verification; it does not change any prescription.`,
+      body:`<div class="field"><span class="fl">Verified dose</span>${m.sources.map((s,i) => `<label class="check"><input type="radio" name="dose" value="${h(s.dose)}">${s.dose} <span class="muted">(${h(s.label)})</span></label>`).join('')}<label class="check"><input type="radio" name="dose" value="other">Other dose</label><input type="text" name="other" placeholder="Enter verified dose" aria-label="Other dose"></div>
+      <div class="field"><label for="m-via">Verified with</label>${sel('via', ['Called PCP office','Called hospital discharge team','Pharmacist confirmation','Reviewed prescriber order'])}</div>
+      <label class="check"><input type="checkbox" name="ack">I confirmed this dose with the prescriber or pharmacy.</label>`,
+      onSave(fd){ let d = fd.get('dose'); if(!d) return 'Choose the verified dose.'; if(d === 'other'){ d = fd.get('other').trim(); if(!d) return 'Enter the other dose.'; } if(!fd.get('ack')) return 'Confirm you verified the dose with a prescriber or pharmacy.';
+        m.resolved = { dose:d, via:fd.get('via'), at:fmt(TODAY)+', '+nowLabel() }; audit(p.id, `Reconciled ${m.drug}: ${d} (${fd.get('via')})`); }, done:`${m.drug} reconciled` }); },
+  fillcheck(el){ const p = getP(el.dataset.pid); const m = p.meds.find(x => x.id === el.dataset.id);
+    modal({ title:`${m.drug} fill check`, lead:'Record what you confirmed. A missing fill in the feed is not proof the member went without.',
+      body:`<div class="field"><label for="m-r">Result</label>${sel('r', ['Member confirms it was picked up','Filled at pharmacy; not yet in the feed','Paid cash or discount card outside insurance','Not filled: cost barrier','Not filled: transport barrier','Not filled: did not know it was prescribed'])}</div>`,
+      onSave(fd){ const r = fd.get('r'); const ok = !r.startsWith('Not filled'); m.fillCheck = { result:r, ok, at:fmt(TODAY)+', '+nowLabel() };
+        if(!ok) addTask(p.id, `Address ${m.drug} barrier: ${r.replace('Not filled: ','')}`, addBD(TODAY,1), 'Fill check');
+        audit(p.id, `${m.drug} fill check: ${r}`); }, done:'Fill check recorded' }); },
+  'req-doc'(el){ const p = getP(el.dataset.pid); const d = p.docs.find(x => x.id === el.dataset.id); d.requested = iso(TODAY);
+    addTask(p.id, `Follow up on ${d.type.toLowerCase()} request`, addBD(TODAY,1), 'Document request'); audit(p.id, `Requested ${d.type.toLowerCase()} from the hospital`); save(); render(true); toast('Request sent and follow-up task created'); },
+  reveal(el){ const p = getP(el.dataset.pid); const d = p.docs.find(x => x.id === el.dataset.id);
+    modal({ title:'View restricted note', lead:'Behavioral-health records follow minimum-necessary access. This view will be written to the audit log.', confirm:'View note',
+      body:`<div class="field"><label for="m-why">Reason</label>${sel('why', ['Care coordination for this member','Preparing for outreach','Responding to a member request'])}</div>`,
+      onSave(fd){ S.revealed[p.id+d.id] = true; audit(p.id, `Viewed restricted ${d.type.toLowerCase()} (${fd.get('why')})`); }, done:'Access logged' }); },
+  event(el){ const p = getP(el.dataset.pid);
+    modal({ title:'Record clarified event', body:`<div class="field"><label for="m-v">What happened</label>${sel('v', ['Fall with syncope (fainted, then fell)','Mechanical fall (tripped)','Syncope without fall'])}</div><div class="field"><label for="m-via">Confirmed with</label>${sel('via', ['Hospital discharge team','Attending physician note','Member and caregiver on call'])}</div>`,
+      onSave(fd){ p.eventConflict.resolved = { value:fd.get('v'), via:fd.get('via'), at:fmt(TODAY)+', '+nowLabel() }; audit(p.id, `Clarified event: ${fd.get('v')}`); }, done:'Event clarified' }); },
+  referral(el){ const p = getP(el.dataset.pid);
+    modal({ title:'Update referral status', body:`<div class="field"><label for="m-s">Status</label>${sel('s', ['Accepted; first visit scheduled','Pending agency response','Declined by agency'])}</div>`,
+      onSave(fd){ p.referral.status = fd.get('s'); if(fd.get('s').startsWith('Declined')) addTask(p.id, 'Find an alternative home-health agency', addBD(TODAY,1), 'Referral update'); audit(p.id, `Home-health referral: ${fd.get('s')}`); }, done:'Referral updated' }); },
+  followup(el){ const p = getP(el.dataset.pid);
+    modal({ title:'Update follow-up status', body:`<div class="field"><label for="m-s">Status</label>${sel('s', ['Scheduled within 7 days','Scheduled after the 7-day window','Not scheduled'])}</div>`,
+      onSave(fd){ const s = fd.get('s'); p.followup.status = 'known'; p.followup.text = s; if(s !== 'Scheduled within 7 days') addTask(p.id, 'Book cardiology follow-up within 7 days of discharge', TODAY, 'Follow-up check'); audit(p.id, `Follow-up status: ${s}`); }, done:'Follow-up updated' }); },
+  trend(el){ const p = getP(el.dataset.pid); p.trend.addressed = true; audit(p.id, 'Coordinated PCP follow-up on A1c trend'); save(); render(true); toast('PCP follow-up recorded'); },
+  'sdoh-save'(el){ const p = getP(el.dataset.pid); const f = document.getElementById('sdoh-form'); const fd = new FormData(f);
+    Object.assign(p.sdoh, { housing:fd.get('housing'), transport:fd.get('transport'), food:fd.get('food'), support:fd.get('support'), needs:fd.getAll('needs'), date:iso(TODAY) });
+    audit(p.id, 'Saved social needs reassessment'); save(); render(true); toast('Reassessment saved'); },
+  'cg-auth'(el){ const p = getP(el.dataset.pid);
+    modal({ title:'Record caregiver authorization', lead:`The member must permit the plan to discuss her care with her ${p.caregiver.relation.toLowerCase()}.`,
+      body:`<div class="field"><label for="m-m">How it was confirmed</label>${sel('m', ['Verbal permission from the member on a recorded call','Signed authorization form on file','Legal representative documents on file'])}</div><label class="check"><input type="checkbox" name="ack">The member, not the caregiver, gave this permission.</label>`,
+      onSave(fd){ if(!fd.get('ack')) return 'Confirm the permission came from the member.'; p.caregiver.authorized = true; p.caregiver.auth = `${fd.get('m')} · ${fmt(TODAY)}, ${nowLabel()}`; audit(p.id, `Recorded caregiver authorization (${fd.get('m')})`); }, done:'Authorization recorded' }); },
+  'pref-rule'(el){ const p = getP(el.dataset.pid); p.preference.inRules = true; audit(p.id, 'Saved contact-time preference as a rule'); save(); render(true); toast('Contact rule saved'); },
+  'schedule-call'(el){ const p = getP(el.dataset.pid); addTask(p.id, `Call in ${p.preference.language} at 2:00 PM (member’s preferred time)`, TODAY, 'Contact rule'); audit(p.id, 'Scheduled call for the preferred window'); save(); render(true); toast('Call scheduled for 2:00 PM'); },
+  'brief-edit'(el){ const o = outState(el.dataset.pid); o.editing = true; if(!o.brief) o.brief = buildBrief(getP(el.dataset.pid)); o._bk = o.brief; save(); render(true); },
+  'brief-cancel'(el){ const o = outState(el.dataset.pid); o.brief = o._bk; o.editing = false; save(); render(true); },
+  'brief-done'(el){ const o = outState(el.dataset.pid); o.editing = false; save(); render(true); },
+  'brief-save'(el){ const o = outState(el.dataset.pid); const p = getP(el.dataset.pid); o.brief = o.brief || buildBrief(p); o.briefSaved = true; audit(p.id, 'Saved pre-call brief'); save(); render(true); toast('Pre-call brief saved'); },
+  draft(el){ const p = getP(el.dataset.pid); const o = outState(p.id); o.draft = buildNote(p, o); o.reviewed = false; save(); render(true); },
+  'draft-discard'(el){ const o = outState(el.dataset.pid); o.draft = null; o.reviewed = false; save(); render(true); },
+  sign(el){
+    const p = getP(el.dataset.pid); const o = outState(p.id); const err = document.getElementById('sign-err');
+    const reached = o.outcome === 'reached' || o.outcome === 'reached-cg';
+    if(!o.reviewed){ err.textContent = 'Confirm you reviewed the note.'; return; }
+    if(reached && !o.concerns.trim()){ err.textContent = 'Capture member-reported concerns before signing.'; return; }
+    if(o.outcome === 'reached-cg' && p.caregiver && !p.caregiver.authorized){ err.textContent = 'Caregiver authorization is not on file. Record it before signing a note that discusses health details.'; return; }
+    const success = o.outcome === 'reached' || (o.outcome === 'reached-cg' && p.caregiver && p.caregiver.authorized);
+    p.contacts.push({ id:uid(), date:iso(TODAY), time:nowLabel(), channel:'Phone', outcome:OUTCOMES[o.outcome], party: o.outcome === 'reached-cg' ? 'Caregiver' : 'Member', success, wrong:o.outcome === 'wrong' });
+    if(o.outcome === 'wrong'){ p.phone.status = 'suppressed'; }
+    suggestedTasks(p).forEach((a,i) => { if(o.fu[i]) addTask(p.id, a.t.replace(/\.$/,''), addBD(TODAY,1), 'Signed case note'); });
+    S.notes.push({ id:uid(), pid:p.id, text:o.draft, at:fmt(TODAY)+', '+nowLabel(), by:'Maria R., RN' });
+    audit(p.id, `Signed case note (${OUTCOMES[o.outcome].toLowerCase()})`);
+    S.out[p.id] = null; tick(6); save(); render(true);
+    toast(o.outcome === 'wrong' ? 'Note signed. Number suppressed and outreach paused.' : 'Note signed and saved to the record');
+  },
+  route(el){ const p = getP(el.dataset.pid);
+    modal({ title:'Record approved contact route', lead:'Use a number from an approved source only. The current number will be suppressed.',
+      body:`<div class="field"><label for="m-src">Source</label>${sel('src', ['Plan enrollment file','PCP office record','Member portal profile'])}</div><div class="field"><label for="m-n">Phone number</label><input type="text" id="m-n" name="n" value="(555) 019-2286"></div><label class="check"><input type="checkbox" name="ack">Ownership was confirmed through this approved source.</label>`,
+      onSave(fd){ if(!fd.get('n').trim()) return 'Enter the phone number.'; if(!fd.get('ack')) return 'Confirm ownership through the approved source.';
+        p.phone = { number:fd.get('n').trim(), owner:'Member', type:'Mobile', status:'verified', source:fd.get('src') }; audit(p.id, `Recorded approved contact route (${fd.get('src')}); old number suppressed`); }, done:'Contact route verified' }); },
+  'id-choice'(el){ ui.idChoice = el.dataset.k; render(true); },
+  'id-verify'(el){ const p = getP(el.dataset.pid); const f = document.getElementById('id-form'); const fd = new FormData(f); const err = document.getElementById('id-err');
+    const ev = fd.getAll('ev'); const res = fd.get('res');
+    if(ev.length < 2){ err.textContent = 'Check at least two pieces of evidence.'; return; }
+    if(!res){ err.textContent = 'Choose a result.'; return; }
+    const apply = () => { p.identity.status = res === 'same' ? 'linked' : 'separate'; p.identity.via = `Verified ${fmt(TODAY)} by Maria R., RN: ${ev.join('; ')}.`; audit(p.id, res === 'same' ? `Linked ${p.identity.alt} to ${p.identity.primary} after verification` : `Verified ${p.identity.alt} is a different member; records excluded`); };
+    if(res === 'same'){
+      modal({ title:'Link records?', lead:`This links the ${p.identity.alt} ED visit, fill, claim and medication record to ${p.identity.primary}. Duplicates are counted once. The action is audit-logged and can be reversed by the identity team.`, confirm:'Link records', body:'', onSave(){ apply(); }, done:'Records linked' });
+    } else { apply(); save(); render(true); toast('Alternate-ID records excluded from this case'); }
+  },
+  'id-escalate'(el){ const p = getP(el.dataset.pid); p.identity.status = 'escalated'; addTask(p.id, `Identity team: review ${p.identity.primary} vs ${p.identity.alt}`, addBD(TODAY,1), 'Identity escalation'); audit(p.id, 'Escalated identity for manual review'); save(); render(true); toast('Escalated to identity team'); },
+  'task-toggle'(el){ const t = S.tasks.find(x => x.id === el.dataset.id); t.done = !t.done; if(t.done) audit(t.pid, `Completed task: ${t.text}`); save(); render(true); },
+  'task-add'(){ const fd = new FormData(document.getElementById('task-form')); const text = fd.get('text').trim(); if(!text){ document.getElementById('task-err').textContent = 'Enter the task.'; return; }
+    addTask(fd.get('pid'), text, addBD(TODAY, +fd.get('due')), 'Added manually'); audit(fd.get('pid'), `Added task: ${text}`); save(); render(true); toast('Task added'); },
+  'alert-review'(el){ S.reviewed[el.dataset.k] = !S.reviewed[el.dataset.k]; save(); render(true); }
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if(!el) return;
+  const a = el.dataset.act; if(!ACT[a]) return;
+  if(el.tagName === 'BUTTON' || el.tagName === 'A') e.preventDefault();
+  if(a === 'go' && el.classList.contains('qrow') && e.target.closest('a,button,input')) return;
+  if(a === 'id-choice' && el.tagName === 'INPUT'){ ACT[a](el, e); return; }
+  ACT[a](el, e);
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && document.getElementById('ov')) closeModal();
+  if((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('qrow')){ e.preventDefault(); location.hash = e.target.dataset.href; }
+});
+document.addEventListener('input', e => {
+  const b = e.target.dataset && e.target.dataset.bind; if(!b) return;
+  if(b === 'search'){ ui.search = e.target.value; document.getElementById('qrows').innerHTML = queueRows(); return; }
+  const o = outState(e.target.dataset.pid);
+  if(b === 'concerns'){ o.concerns = e.target.value; save(); }
+  if(b === 'brieftext'){ o.brief = e.target.value; save(); }
+  if(b === 'drafttext'){ o.draft = e.target.value; save(); }
+});
+document.addEventListener('change', e => {
+  const b = e.target.dataset && e.target.dataset.bind; if(!b) return;
+  const o = b === 'search' ? null : outState(e.target.dataset.pid);
+  if(b === 'outcome'){ o.outcome = e.target.value; o.draft = null; o.reviewed = false; save(); render(true); }
+  if(b === 'fu'){ o.fu[e.target.dataset.i] = e.target.checked; save(); }
+  if(b === 'reviewed'){ o.reviewed = e.target.checked; save(); render(true); }
+});
+
+/* =====================================================================
+   ROUTER
+   ===================================================================== */
+const main = document.getElementById('main');
+function render(keepScroll){
+  const r = (location.hash || '#queue').slice(1);
+  const m = r.match(/^(p00[1-5])(?:-([a-z]+))?$/);
+  let nav = 'queue', html;
+  if(m){ nav = 'patients'; html = memberView(m[1].toUpperCase(), m[2] || 'overview'); }
+  else if(r === 'patients'){ nav = 'patients'; html = patientsView(); }
+  else if(r === 'tasks'){ nav = 'tasks'; html = tasksView(); }
+  else if(r === 'alerts'){ nav = 'alerts'; html = alertsView(); }
+  else if(r === 'reports'){ nav = 'reports'; html = reportsView(); }
+  else html = queueView();
+  const y = window.scrollY;
+  main.innerHTML = html;
+  document.querySelectorAll('.nav a').forEach(a => { const on = a.dataset.nav === nav; a.classList.toggle('active', on); if(on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  const nt = S.tasks.filter(t => !t.done).length, el1 = document.getElementById('n-tasks'); el1.hidden = !nt; el1.textContent = nt;
+  let na = 0; S.patients.forEach(p => p.adt.forEach(a => { if(!S.reviewed[p.id+a.id] && days(a.received, TODAY) <= 3 && !excludedId(p, a.mid)) na++; }));
+  const el2 = document.getElementById('n-alerts'); el2.hidden = !na; el2.textContent = na;
+  const c = document.getElementById('clock'); if(c) c.textContent = nowLabel();
+  if(keepScroll) window.scrollTo(0, y);
+}
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); main.focus({ preventScroll:true }); });
+load(); render();
+</script>
+</body>
+</html>
